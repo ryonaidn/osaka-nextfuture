@@ -15,7 +15,7 @@ import metascraperPublisher from 'metascraper-publisher';
 import metascraperUrl from 'metascraper-url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BASE = 'https://ryonaidn.github.io/osaka-fukushuto-ouen/';
+const BASE = 'https://ryonaidn.github.io/osaka-nextfuture/';
 const scraper = metascraper([
   metascraperTitle(),
   metascraperDescription(),
