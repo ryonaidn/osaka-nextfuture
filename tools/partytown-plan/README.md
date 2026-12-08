@@ -19,7 +19,7 @@
 
 - lib 一式（partytown.js／partytown-sw.js／partytown-atomics.js／
   partytown-media.js）を `assets/vendor/partytown/` に自前ホストし、
-  サブパス配信（/osaka-fukushuto-ouen/）でもサンドボックス iframe が
+  サブパス配信（/osaka-nextfuture/）でもサンドボックス iframe が
   生成され、Partytown の SW が有効化する
 - 既存の Serwist 製 sw.js（ルートスコープ）と Partytown の SW
   （vendor/partytown スコープ）は競合せず、両方が active になる
@@ -45,7 +45,7 @@
 2. apply_pages_extras.py の GA4_SNIPPET を Partytown 形式に差し替える：
    - メインスレッド側に dataLayer と gtag スタブを残す
      （web-vitals の `window.gtag('event', ...)` 呼び出しのため）
-   - `window.partytown = { lib: '/osaka-fukushuto-ouen/assets/vendor/partytown/', forward: ['dataLayer.push'] }`
+   - `window.partytown = { lib: '/osaka-nextfuture/assets/vendor/partytown/', forward: ['dataLayer.push'] }`
    - partytown.js を読み込み、gtag/js は `type="text/partytown"` で指定する
 3. 検証は、実ブラウザで g/collect の送信と GA4 リアルタイムレポートへの
    到達を確認してから本番反映する（web-vitals のイベント送信も含める）

@@ -23,9 +23,9 @@
 
 | 項目 | 内容 |
 |---|---|
-| 公開URL | https://ryonaidn.github.io/osaka-fukushuto-ouen/ |
+| 公開URL | https://ryonaidn.github.io/osaka-nextfuture/ |
 | 公開の仕組み | GitHub Pages（GitHub社が提供する、リポジトリ内のファイルをそのままWeb公開する無料サービス） |
-| リポジトリ | `ryonaidn/osaka-fukushuto-ouen`（デフォルトブランチは `main`） |
+| リポジトリ | `ryonaidn/osaka-nextfuture`（デフォルトブランチは `main`） |
 | 技術構成 | 静的サイト。HTML（ページの構造）＋CSS（見た目）＋JavaScript（動き）のファイルだけです。**ビルド工程（ソースを変換して成果物を作る処理）はありません**。ファイルを置けばそのまま公開されます |
 | サーバー／DB | ありません。データはすべてファイル（HTML内の配列やJSファイル）に埋め込まれています |
 | 例外：Pages専用ファイル | `sw.js`（Service Worker：オフライン表示や高速化のための仕組み。Serwistという道具で生成）、`pagefind/`（全文検索のインデックス）、`manifest.webmanifest`（PWA：サイトをアプリのように扱うための宣言ファイル）など、公開側リポジトリにだけある生成物があります（2.4参照） |
@@ -47,7 +47,7 @@
 
 | 場所 | パス | 役割 |
 |---|---|---|
-| **ソース** | `~/workspace/ts-spaces/osaka-fukushuto-ouen/` | 編集の正本。**すべての編集はここで行う**。`index.html` と `assets/` フォルダ、`AGENTS.md`（このフォルダ専用の作業ルール）がある |
+| **ソース** | `~/workspace/ts-spaces/osaka-nextfuture/` | 編集の正本。**すべての編集はここで行う**。`index.html` と `assets/` フォルダ、`AGENTS.md`（このフォルダ専用の作業ルール）がある |
 | **デプロイ正本** | `~/workspace/fukushuto-deploy/` | GitHub リポジトリの作業コピー（git の管理情報 `.git` を含む）。ソースからファイルをコピーして、ここから commit（変更の記録）・push（GitHubへの送信）する。**ここで直接編集しない** |
 | **制作素材置き場** | `~/workspace/fukushuto-assets/` | 台帳・原稿・制作スクリプト・バックアップの置き場。公開はされない。第8章参照 |
 
@@ -57,7 +57,7 @@
 
 ### 2.2 全48ページの一覧と役割
 
-トップページ（`index.html`）がリポジトリのルートにあり、残り43ページは `assets/` フォルダの中にあります（歴史的経緯でこの形です。URLは `https://ryonaidn.github.io/osaka-fukushuto-ouen/assets/○○.html` になります）。
+トップページ（`index.html`）がリポジトリのルートにあり、残り43ページは `assets/` フォルダの中にあります（歴史的経緯でこの形です。URLは `https://ryonaidn.github.io/osaka-nextfuture/assets/○○.html` になります）。
 
 #### トップ
 
@@ -381,7 +381,7 @@ GitHub Pages 版には、ソースには無い要素が3つあります。これ
 編集から公開までの標準の流れです。1回の更新（バッチ）ごとに、この一連をすべて行います。
 
 1. **着手前の確認**：台帳 `series-state.md` で次の番号と現在のバージョンを確認する。ソースとデプロイ正本の差分を確認し、デプロイ側にだけある新しい内容があれば先にソースへ取り込む（巻き戻し禁止）。
-2. **ソースで編集**：`~/workspace/ts-spaces/osaka-fukushuto-ouen/` のファイルだけを編集する。
+2. **ソースで編集**：`~/workspace/ts-spaces/osaka-nextfuture/` のファイルだけを編集する。
 3. **バージョンと履歴**：全ページのバージョン表記を +0.1 上げ、キャッシュクエリ（`?v=○○○○`）をそろえる。トップの更新履歴に1行追加する（訂正の場合は「訂正：」と明記）。
 4. **feed.xml の再生成**：`gen_feed.py` を再実行する（4.6参照）。
 5. **RC-21（スクリプト検証）**：全ページのインラインスクリプト（ページ内に書かれたJavaScript）と JSON-LD（検索エンジン向けの構造化データ）が、構文エラーなく読み取れることを確認する。検証スクリプトの例は `~/workspace/fukushuto-assets/feed-batch-20261205/rc21.py`（引数にフォルダを渡す）。データ登録のあとは特に必須です。配列のカンマ不足1つでページ全体が壊れます。
@@ -454,7 +454,7 @@ GitHub Pages 版には、ソースには無い要素が3つあります。これ
 
 | 文書 | 場所 | 役割 |
 |---|---|---|
-| `AGENTS.md` | ソースのルート（`~/workspace/ts-spaces/osaka-fukushuto-ouen/AGENTS.md`） | このフォルダで作業するときのルール（動画の台本ルール、素材のスタイル指針など）。作業前に必ず読む |
+| `AGENTS.md` | ソースのルート（`~/workspace/ts-spaces/osaka-nextfuture/AGENTS.md`） | このフォルダで作業するときのルール（動画の台本ルール、素材のスタイル指針など）。作業前に必ず読む |
 | `series-state.md` | `~/workspace/fukushuto-assets/series-state.md` | **進捗の台帳（正本）**。各コンテンツの到達点と次の番号、目標（ブログ200記事／動画150本／長編100話／4コマ300話、期限2027年1月末）、2027年2月の切り替えメモ、公式参照資料の記録、各バッチの制作記録 |
 | `note-backlog.md` | `~/workspace/fukushuto-assets/note-backlog.md` | ブログ記事の番号計画と組み込み記録。外部制作者の「制作番号」とサイトの「記事番号」の対応表 |
 | `hantai-ledger.md` | `~/workspace/fukushuto-assets/hantai-ledger.md` | 反対側の主張の台帳（169件：反論済み142／未対応14／対象外13）。判定所や4コマの題材選びの元 |
@@ -471,7 +471,7 @@ GitHub Pages 版には、ソースには無い要素が3つあります。これ
 | 用語 | 意味 |
 |---|---|
 | 正本 | 「これが正しい原本」と決めた置き場所・ファイルのこと。同じ内容が複数あるときは正本を直し、他は合わせる |
-| ソース | 編集用の原本フォルダ（`~/workspace/ts-spaces/osaka-fukushuto-ouen/`） |
+| ソース | 編集用の原本フォルダ（`~/workspace/ts-spaces/osaka-nextfuture/`） |
 | デプロイ正本 | GitHubへ送るための作業コピー（`~/workspace/fukushuto-deploy/`） |
 | 台帳 | 進捗や対応関係を記録しておくファイル（`series-state.md` など） |
 | バッチ | 1回分のまとまった更新作業のこと |

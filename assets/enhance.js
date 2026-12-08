@@ -299,7 +299,7 @@
         loadScript(base + 'vendor/ics.min.js').then(function () {
           if (!window.ICS) return;
           var r = window.ICS.createEvent({
-            productId: '-//osaka-fukushuto-ouen//vote-reminder//JP',
+            productId: '-//osaka-nextfuture//vote-reminder//JP',
             uid: 'osaka-fukushuto-vote-20270411@ryonaidn.github.io',
             title: '大阪副首都構想 住民投票（2027年4月11日（予定））',
             description: '住民投票は2027年4月11日（予定）です。正式な投票日は今後決まります。最新情報は大阪市の公式情報でご確認ください。（非公式の応援サイトからの登録です）',

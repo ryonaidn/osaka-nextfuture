@@ -798,7 +798,7 @@
    文面とURLはそのページ自身のもの（Pages版URL）を使う。
    既存の .share-row / .share-btn の見た目にそろえた軽量実装（外部ライブラリなし）。 */
 (function () {
-  var BASE = 'https://ryonaidn.github.io/osaka-fukushuto-ouen-new/';
+  var BASE = 'https://ryonaidn.github.io/osaka-nextfuture/';
   var HASHTAGS = '#大阪副首都構想 #都構想 #大阪';
   var X_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.1l-6.8 7.8 7.9 12h-6.3l-4.9-6.4-5.6 6.4H3.3l7.3-8.3L2.8 2.1h6.4l4.4 5.8 5.3-5.8zm-1.1 17.8h1.7L7.5 3.8H5.7l12.1 16.1z"/></svg>';
   var LINE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c-5.2 0-9.4 3.5-9.4 7.9 0 3.9 3.6 7.2 8.5 7.7.3 0 .8.2.9.6l.3 1.2c.1.4.5.5.8.2 2.7-2.2 5.3-5.2 5.3-8.7 0-4.4-4.2-7.9-9.4-7.9z"/></svg>';
@@ -902,7 +902,7 @@
    ============================================================ */
 (function () {
   'use strict';
-  var BASE = 'https://ryonaidn.github.io/osaka-fukushuto-ouen-new/';
+  var BASE = 'https://ryonaidn.github.io/osaka-nextfuture/';
   var HASHTAGS = '#大阪副首都構想 #都構想 #大阪';
   var ICON_X = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3zm-1.1 16.1h1.7L7.4 4.8H5.6l11.2 14.3z"/></svg>';
   var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
@@ -1429,7 +1429,7 @@
       /* ヒットが無いときにだけ出すGoogle導線：このサイト内に絞ったGoogle検索を新しいタブで開きます */
       var g = document.createElement('a');
       g.className = 'sr-google';
-      g.href = 'https://www.google.com/search?q=' + encodeURIComponent('site:ryonaidn.github.io/osaka-fukushuto-ouen ' + q);
+      g.href = 'https://www.google.com/search?q=' + encodeURIComponent('site:ryonaidn.github.io/osaka-nextfuture ' + q);
       g.target = '_blank';
       g.rel = 'noopener noreferrer';
       g.textContent = 'Googleでこのサイト内を検索する';

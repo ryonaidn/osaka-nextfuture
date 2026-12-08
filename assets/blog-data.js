@@ -97,7 +97,7 @@ window.BLOG_ARTICLES = [
     "p": "もっと詳しく知りたい方はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：663highland／Wikimedia Commons／CC BY 2.5"
@@ -292,7 +292,7 @@ window.BLOG_ARTICLES = [
     "p": "過去の具体的なデータや、二重行政の弊害についての詳しい整理はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/jisseki.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/jisseki.html"
    },
    {
     "c": "表紙写真：Bohao Zhao／Wikimedia Commons／CC BY 3.0"
@@ -457,7 +457,7 @@ window.BLOG_ARTICLES = [
     "p": "もっと詳しく知りたい方はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Martin Falbisoner／Wikimedia Commons／CC BY-SA 4.0"
@@ -608,7 +608,7 @@ window.BLOG_ARTICLES = [
     "p": "メリットの図解と詳しい解説はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/vision.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/vision.html"
    },
    {
     "c": "表紙写真：Aos.1905／Wikimedia Commons／CC BY 4.0"
@@ -749,7 +749,7 @@ window.BLOG_ARTICLES = [
     "p": "もっと詳しく知りたい方はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Mr.Naka guutarabunko／Wikimedia Commons／CC0"
@@ -905,7 +905,7 @@ window.BLOG_ARTICLES = [
     "p": "変わらないことの一覧カードや詳しい解説はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/kawaranai.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/kawaranai.html"
    },
    {
     "c": "表紙写真：DVMG／Wikimedia Commons／CC BY 3.0"
@@ -1043,7 +1043,7 @@ window.BLOG_ARTICLES = [
     "p": "もっと詳しく知りたい方はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：KishujiRapid／Wikimedia Commons／CC BY 4.0"
@@ -1219,7 +1219,7 @@ window.BLOG_ARTICLES = [
     "p": "協定書案の詳しい内容はこちら（大阪副首都構想 応援サイト・非公式）："
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Daniel Lu／Wikimedia Commons／CC BY-SA 4.0"
@@ -1435,7 +1435,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Martin Falbisoner／Wikimedia Commons／CC BY-SA 4.0"
@@ -1672,7 +1672,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -1895,7 +1895,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Benpedia／Wikimedia Commons／CC BY-SA 4.0"
@@ -2089,7 +2089,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：Sashimiteishoku／Wikimedia Commons／CC0"
@@ -2296,7 +2296,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：W236／Wikimedia Commons／CC BY-SA 3.0"
@@ -2516,7 +2516,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/jisseki.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/jisseki.html"
    },
    {
     "c": "表紙写真：MaedaAkihiko／Wikimedia Commons／CC0"
@@ -2708,7 +2708,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/jisseki.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/jisseki.html"
    },
    {
     "c": "表紙写真：Abasaa／Wikimedia Commons／Public domain（パブリックドメイン）"
@@ -2893,7 +2893,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
     "c": "表紙写真：PekePON／Wikimedia Commons／CC BY-SA 3.0"
@@ -3144,7 +3144,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/vision.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/vision.html"
    },
    {
     "c": "表紙写真：Aos.1905／Wikimedia Commons／CC BY 4.0"
@@ -3337,7 +3337,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/vision.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/vision.html"
    },
    {
     "c": "表紙写真：Laitche／Wikimedia Commons／CC BY-SA 4.0"
@@ -3519,7 +3519,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：KishujiRapid／Wikimedia Commons／CC BY-SA 4.0"
@@ -3739,7 +3739,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Mr.ちゅらさん／Wikimedia Commons／CC BY-SA 4.0"
@@ -3952,7 +3952,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Mr.ちゅらさん／Wikimedia Commons／CC BY-SA 4.0"
@@ -4102,7 +4102,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Mc681／Wikimedia Commons／CC BY-SA 4.0"
@@ -4266,7 +4266,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：W236／Wikimedia Commons／CC BY-SA 3.0"
@@ -4445,7 +4445,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Suikotei／Wikimedia Commons／CC BY-SA 4.0"
@@ -4643,7 +4643,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Nori Norisa／Wikimedia Commons／CC BY 2.0"
@@ -4820,7 +4820,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Hyppolyte de Saint-Rambert／Wikimedia Commons／CC BY 4.0"
@@ -5015,7 +5015,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：PekePON／Wikimedia Commons／CC BY-SA 3.0"
@@ -5259,7 +5259,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：lasta29／Wikimedia Commons／CC BY 2.0"
@@ -5459,7 +5459,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：663highland／Wikimedia Commons／CC BY 2.5"
@@ -5642,7 +5642,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：ARICA13／Wikimedia Commons／CC BY-SA 3.0"
@@ -5868,7 +5868,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：T.Kambayashi; Translation 2023年に作成したアカウント／Wikimedia Commons／CC BY-SA 3.0"
@@ -6031,7 +6031,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：Peter Fitzgerald, Japanese translation by Texugo／Wikimedia Commons／CC BY-SA 4.0"
@@ -6165,7 +6165,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：Bonkers The Clown／Wikimedia Commons／CC BY-SA 3.0"
@@ -6353,7 +6353,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -6590,7 +6590,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -6829,7 +6829,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/taian.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/taian.html"
    },
    {
     "c": "表紙写真：Sashimiteishoku／Wikimedia Commons／CC0"
@@ -7031,7 +7031,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/tool.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/tool.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -7169,7 +7169,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Precise tortoise／Wikimedia Commons／CC BY-SA 3.0"
@@ -7416,7 +7416,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -7613,7 +7613,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/info.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/info.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -7753,7 +7753,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/info.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/info.html"
    },
    {
     "c": "表紙写真：Irutaroh／Wikimedia Commons／CC0"
@@ -7943,7 +7943,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/kaiken.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/kaiken.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -8147,7 +8147,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/kaiken.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/kaiken.html"
    },
    {
     "c": "表紙写真：まぐろのふらい／Wikimedia Commons／CC BY-SA 4.0"
@@ -8331,7 +8331,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/family.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/family.html"
    },
    {
     "c": "表紙写真：DVMG／Wikimedia Commons／CC BY 3.0"
@@ -8562,7 +8562,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/manga.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/manga.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -8787,7 +8787,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/longmanga.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/longmanga.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -9100,7 +9100,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/video.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/video.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -9255,7 +9255,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/manga.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/manga.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -9475,7 +9475,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/breakroom.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/breakroom.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -9739,7 +9739,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/breakroom.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/breakroom.html"
    },
    {
     "c": "表紙写真：Saigen Jiro／Wikimedia Commons／CC0"
@@ -9976,7 +9976,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/breakroom.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/breakroom.html"
    },
    {
     "c": "表紙写真：ほっきー／Wikimedia Commons／CC0"
@@ -10187,7 +10187,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/breakroom.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/breakroom.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -10355,7 +10355,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/news.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/news.html"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -10549,28 +10549,28 @@ window.BLOG_ARTICLES = [
     "h": "出典（公開サイト・2026年12月3日時点）"
    },
    {
-    "p": "「数字で見る大阪」過去2回の住民投票の数字（2015年10,741票差・2020年17,167票差／大阪市選挙管理委員会の公表結果／2027年4月11日（予定）／投票率の成立要件なし）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/numbers.html"
+    "p": "「数字で見る大阪」過去2回の住民投票の数字（2015年10,741票差・2020年17,167票差／大阪市選挙管理委員会の公表結果／2027年4月11日（予定）／投票率の成立要件なし）　https://ryonaidn.github.io/osaka-nextfuture/assets/numbers.html"
    },
    {
-    "p": "「構想の中身・ヒストリー」ヒストリー ― 都構想の歩み（2015年5月17日 第1回：賛成694,844票・49.62％／反対705,585票・50.38％／票差10,741票／投票率66.83％／5つの特別区・設置2017年4月）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "「構想の中身・ヒストリー」ヒストリー ― 都構想の歩み（2015年5月17日 第1回：賛成694,844票・49.62％／反対705,585票・50.38％／票差10,741票／投票率66.83％／5つの特別区・設置2017年4月）　https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
-    "p": "同ヒストリー（2020年11月1日 第2回：賛成675,829票・49.37％／反対692,996票・50.63％／票差17,167票／投票率62.35％／4つの特別区・設置2025年1月1日）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "同ヒストリー（2020年11月1日 第2回：賛成675,829票・49.37％／反対692,996票・50.63％／票差17,167票／投票率62.35％／4つの特別区・設置2025年1月1日）　https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
-    "p": "同ヒストリー（2026年11月26日 協定書案の決定／2027年2月の両議会承認を経て2027年4月11日（予定）の住民投票／可決されれば2031年1月1日に特別区を設置）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "同ヒストリー（2026年11月26日 協定書案の決定／2027年2月の両議会承認を経て2027年4月11日（予定）の住民投票／可決されれば2031年1月1日に特別区を設置）　https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
-    "p": "同ヒストリー（名称の移り変わり：2015年・2020年の2回で法的に問われたのは一貫して特別区設置協定書への賛否）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "同ヒストリー（名称の移り変わり：2015年・2020年の2回で法的に問われたのは一貫して特別区設置協定書への賛否）　https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
-    "p": "同ヒストリー（2012年 大都市法の成立：政令市を廃止して特別区を置くには住民投票で賛成多数が必要）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/concept.html"
+    "p": "同ヒストリー（2012年 大都市法の成立：政令市を廃止して特別区を置くには住民投票で賛成多数が必要）　https://ryonaidn.github.io/osaka-nextfuture/assets/concept.html"
    },
    {
-    "p": "「数字で見る大阪」4つの特別区の数字（淀川区・北区・中央区・天王寺区の区割り／出典：特別区設置協定書案・2026年11月26日）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/numbers.html"
+    "p": "「数字で見る大阪」4つの特別区の数字（淀川区・北区・中央区・天王寺区の区割り／出典：特別区設置協定書案・2026年11月26日）　https://ryonaidn.github.io/osaka-nextfuture/assets/numbers.html"
    },
    {
-    "p": "トップページの注記（非公式の応援サイトであること）　https://ryonaidn.github.io/osaka-fukushuto-ouen-new/"
+    "p": "トップページの注記（非公式の応援サイトであること）　https://ryonaidn.github.io/osaka-nextfuture/"
    },
    {
     "c": "表紙写真：Sakai Yayoi／Wikimedia Commons／CC0"
@@ -11691,7 +11691,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：円周率３パーセント／Wikimedia Commons／CC BY-SA 4.0"
@@ -11899,7 +11899,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Mc681／Wikimedia Commons／CC0"
@@ -12117,7 +12117,7 @@ window.BLOG_ARTICLES = [
     "p": "応援サイトの該当ページはこちらです。"
    },
    {
-    "p": "https://ryonaidn.github.io/osaka-fukushuto-ouen-new/assets/qa.html"
+    "p": "https://ryonaidn.github.io/osaka-nextfuture/assets/qa.html"
    },
    {
     "c": "表紙写真：Kyoww／Wikimedia Commons／CC0"
