@@ -1,0 +1,27 @@
+{
+  "bundlesize": [
+    {
+      "maxSize": "45 kB",
+      "path": "../../assets/site.css"
+    },
+    {
+      "maxSize": "20 kB",
+      "path": "../../assets/enhance.js"
+    },
+    {
+      "maxSize": "100 kB",
+      "path": "../../index.html"
+    },
+    {
+      "maxSize": "16 kB",
+      "path": "../../sw.js"
+    }
+  ],
+  "description": "ページ重量の予算監視（bundlesize）。しきい値は実測＋約3割の余裕で設定（enhance.js は v13.50 の機能追加で 15.42KB になったため 2026-12-03 に予算を 15KB→20KB へ見直し）",
+  "name": "bundlesize-check",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "bundlesize": "^0.18.2"
+  }
+}

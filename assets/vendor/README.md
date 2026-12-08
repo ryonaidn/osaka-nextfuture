@@ -1,0 +1,27 @@
+# vendor/ — 外部ライブラリ（自前ホスト）
+
+外部CDNに依存せず、このフォルダに置いたファイルだけを使う。
+
+| ファイル | ライブラリ | 版 | ライセンス | 入手元 |
+|---|---|---|---|---|
+| budoux-ja.min.js | BudouX（日本語モデル同梱Web Component） | 0.10.5 | Apache-2.0 | npm: budoux |
+| tippy-bundle.umd.min.js / tippy.css | Tippy.js（Popper同梱） | 6.3.7 | MIT | npm: tippy.js |
+| html-to-image.js | html-to-image | 1.11.13 | MIT | npm: html-to-image |
+| uPlot.iife.min.js / uPlot.min.css | uPlot | 1.6.32 | MIT | npm: uplot |
+| vis-timeline-graph2d.min.js / .min.css | vis-timeline | 8.5.6 | Apache-2.0 OR MIT | npm: vis-timeline |
+| lite-yt-embed.js / lite-yt-embed.css | lite-youtube-embed | 0.4.0 | Apache-2.0 | npm: lite-youtube-embed |
+| quicklink.umd.js | quicklink | 3.0.2 | Apache-2.0 | npm: quicklink |
+| tocbot.min.js / tocbot.css | tocbot | 4.36.8 | MIT | npm: tocbot |
+| anchor.min.js | AnchorJS | 5.0.0 | MIT | npm: anchor-js |
+| driver.iife.min.js / driver.css | Driver.js（ガイドツアー） | 1.14.0 | MIT | npm: driver.js |
+| svg-pan-zoom.min.js | svg-pan-zoom（SVGの拡大・移動） | 3.6.2 | BSD-2-Clause | npm: svg-pan-zoom |
+| web-vitals.iife.js | web-vitals（実端末パフォーマンス計測→GA4） | 6.2.3 | Apache-2.0 | npm: web-vitals |
+| jspdf.umd.min.js | jsPDF（賛成理由カードのPDF保存、tool.html で遅延読込） | 4.2.1 | MIT | npm: jspdf |
+| lucide/*.svg | lucide（操作系UIの線画アイコン7点： search／x／calendar／plus／minus／maximize／share-2） | 1.87.0 | ISC | npm: lucide-static |
+| countUp.umd.js | CountUp.js（統計値のカウントアップ、numbers で遅延読込） | 2.10.1 | MIT | npm: countup.js |
+| d3.min.js | D3.js（24区の高齢化率×子ども割合の散布図、numbers で遅延読込） | 7.9.2 | ISC | npm: d3 |
+| cropper.min.js / cropper.min.css | Cropper.js（賛成理由カードの写真の切り抜き、tool で遅延読込） | 1.6.2 | MIT | npm: cropperjs |
+
+BudouX の npm パッケージには LICENSE ファイルが同梱されていないため、
+ライセンスは package.json の "license": "Apache-2.0" 表記に基づく。
+各ライブラリは改変せず、そのまま読み込んで使う。

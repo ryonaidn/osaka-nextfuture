@@ -1,0 +1,1836 @@
+/* enhance.js — 読みやすさ拡張（2026-12-03 v12.70 で追加、v13.00・v13.10・v13.20・v13.30・v13.40・v13.50 で拡張）
+   1) BudouX: 本文の日本語を文節単位で改行しやすくする（vendor/budoux-ja.min.js）
+   2) Tippy.js: 用語集（qa.html#glossary 全38語）と連動した用語ポップアップ
+   3) Pagefind: サイト内全文検索（v13.00、インデックスは自前ホスト）
+   4) ics: 住民投票日のカレンダー登録ボタン（.ics-btn）の共通実装（v13.00）
+   5) Rough Notation: 要点への手描き風アノテーション（v13.00、[data-annotate] のみ）
+   6) Lenis: マンガページのスムーズスクロール（v13.00、対象ページ限定）
+   7) sharer.js: フッターの共有ボタン（追跡なし、v13.00）
+   8) Service Worker（Serwist製 sw.js）の登録（v13.00）
+   9) PhotoSwipe: マンガ・図解GIF・素材集・ブログの画像ビューア（v13.10、対象ページ限定）
+   10) canvas-confetti: 達成モーメントだけの控えめな紙吹雪（v13.10）
+   11) WanaKana: 検索窓のローマ字入力→かな変換の補助（v13.10）
+   12) lite-youtube-embed: YouTube 埋め込みの軽量表示（v13.20、トップの公式動画2本）
+   13) quicklink: 同一サイト内リンクの先読み（v13.20、データセーバー時は無効）
+   14) AnchorJS: 長文ページの見出しへのアンカーリンク（v13.20、対象ページ限定）
+   15) tocbot: 長文ページの目次（v13.20、対象ページ限定）
+   16) Driver.js: トップの「はじめての人へ」ガイドツアー（v13.30、トップのみ。
+       初回訪問時に1回だけ自動開始し、ボタンからいつでも再生できる）
+   17) svg-pan-zoom: データマップ（numbers）の拡大・移動（v13.30、対象ページ限定。
+       ホイールズームは無効＝ページスクロールの邪魔をしない）
+   18) web-vitals: 実端末のパフォーマンス実測（LCP／INP／CLS 等）を、導入済みの
+       GA4 へイベントとして集約（v13.40、全ページ。送信先は GA4 のみ）
+   19) lucide: enhance.js が差し込む操作系UIのアイコンを線画SVGに統一（v13.40。
+       検索・閉じる・カレンダー登録・地図の拡大縮小・共有ラベル。ISC）
+   20) CountUp.js: 数字が主役の統計値だけ、画面に入ったときに数え上げる
+       演出（v13.50、numbers のみ。動きを減らす設定では演出なし＝
+       最初から確定値の表示。MIT）
+   21) D3.js: 24区の高齢化率×子ども割合の散布図（v13.50、numbers のみ。
+       uPlot＝市全体の時系列、データマップ＝地理の色分けとは別の
+       「区と区の関係」を見る図。データはデータマップと同じ公表資料。ISC）
+   22) 「サイトの使い方」ポップアップ（v21.10、全ページ＝flyer-print は
+       enhance.js を読まないため自動で対象外）。訪問のたびに右下へ小さく
+       表示し、guide.html の要点と各コーナーへのリンクを案内する。
+       「次回から表示しない」にチェックして閉じた端末では localStorage
+       （fukushuto.guidePopup.hide）に記録し、以後は表示しない。
+       背景を覆わず、スクロールや他の操作は妨げない。
+   23) 横開閉サイドタブ欄（v21.20、全ページ＝flyer-print は対象外）。
+       左端の細いタブから開くサイドバー式のページ一覧で、構成は
+       再編後のトップナビ＋右上の補助リンクと一致させている。
+       v21.60 で全ページ・応援ツールの全項目を載せる形に拡充した。
+   24) ダークモード切替ボタン（v26.60、全ページ＝flyer-print は対象外）。
+   25) フッターの出典・更新履歴アコーディオン（v27.80、全ページ＝flyer-print は対象外）。
+       「画像の出典・ライセンス」と「更新履歴」を、見出し＋開閉ボタンだけの
+       形に畳む（既定は閉）。ページ側で既に畳まれている場合は二重処理しない。
+       ヘッダーに「ダークモード：オン／オフ」ボタンを差し込む。テーマの
+       適用そのものは各ページ <head> の早期スクリプトが html の
+       data-theme 属性で行い（未設定時は端末の prefers-color-scheme に
+       追随）、ここでは表示の反映とクリック時の切替・保存
+       （localStorage の fukushuto.theme）だけを担う。
+   どれも自前ホストのライブラリだけを使い、外部へデータは送らない。
+   動的に描画される内容（ブログ記事など）には適用されない。 */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+  var GLOSS_PAGES = [
+    'index.html', 'concept.html', 'qa.html', 'numbers.html', 'vision.html',
+    'kyotei.html', 'taian.html', 'kawaranai.html', 'jisseki.html',
+    'family.html', 'myward.html', 'news.html', 'info.html', 'library.html'
+  ];
+  var glossEnabled = GLOSS_PAGES.indexOf(page) !== -1;
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadCss(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+  }
+
+  /* ---------------- BudouX ---------------- */
+  function applyBudoux() {
+    if (!window.customElements || !customElements.get('budoux-ja')) return;
+    var els = document.querySelectorAll('p, li, dd, td');
+    els.forEach(function (el) {
+      if (el.closest('header, nav, footer, script, style, form, .tool-block, #glossary, .update-history')) return;
+      if (el.querySelector('button, input, select, textarea, canvas, video, iframe, svg, form, div, ul, ol, table, section, article')) return;
+      var text = el.textContent.replace(/\s+/g, '');
+      if (text.length < 10) return;
+      var bx = document.createElement('budoux-ja');
+      while (el.firstChild) bx.appendChild(el.firstChild);
+      el.appendChild(bx);
+    });
+  }
+
+  /* ---------------- 用語ポップアップ ---------------- */
+  var SKIP_SEL = 'a, button, script, style, nav, header, footer, h1, h2, h3, dt, select, textarea, form, .tool-block, #glossary, .update-history, .gloss-term, [data-nogloss]';
+
+  function wrapGlossTerms() {
+    if (!window.GLOSSARY_TERMS) return 0;
+    var entries = [];
+    window.GLOSSARY_TERMS.forEach(function (t) {
+      t.keys.forEach(function (k) {
+        if (k.length >= 2) entries.push({ key: k, term: t.term, def: t.def });
+      });
+    });
+    entries.sort(function (a, b) { return b.key.length - a.key.length; });
+
+    var used = {};   // 1ページにつき各用語1回まで
+    var wrapped = 0;
+    var MAX_WRAP = 80;
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue || node.nodeValue.trim().length < 2) return NodeFilter.FILTER_REJECT;
+        var p = node.parentElement;
+        if (!p || p.closest(SKIP_SEL)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(function (node) {
+      if (wrapped >= MAX_WRAP) return;
+      var text = node.nodeValue;
+      // このテキストノード内で最も早い位置に現れる未使用キーを探す
+      var best = null;
+      entries.forEach(function (e) {
+        if (used[e.term]) return;
+        var idx = text.indexOf(e.key);
+        if (idx !== -1 && (!best || idx < best.idx || (idx === best.idx && e.key.length > best.entry.key.length))) {
+          best = { idx: idx, entry: e };
+        }
+      });
+      if (!best) return;
+      var e = best.entry;
+      var frag = document.createDocumentFragment();
+      var before = text.slice(0, best.idx);
+      var after = text.slice(best.idx + e.key.length);
+      if (before) frag.appendChild(document.createTextNode(before));
+      var span = document.createElement('span');
+      span.className = 'gloss-term';
+      span.setAttribute('tabindex', '0');
+      span.setAttribute('data-term', e.term);
+      span.textContent = e.key;
+      frag.appendChild(span);
+      if (after) frag.appendChild(document.createTextNode(after));
+      node.parentNode.replaceChild(frag, node);
+      used[e.term] = true;
+      wrapped++;
+    });
+    return wrapped;
+  }
+
+  function initTippy() {
+    if (!window.tippy) return;
+    var byTerm = {};
+    window.GLOSSARY_TERMS.forEach(function (t) { byTerm[t.term] = t; });
+    var qaHref = base + 'qa.html#glossary';
+    tippy('.gloss-term', {
+      allowHTML: true,
+      theme: 'fukushuto',
+      placement: 'top',
+      maxWidth: 320,
+      delay: [80, 0],
+      content: function (ref) {
+        var t = byTerm[ref.getAttribute('data-term')];
+        if (!t) return '';
+        return '<strong>' + esc(t.term) + '</strong><br>' + esc(t.def) +
+               '<br><a href="' + qaHref + '" style="color:#9fd8bb;text-decoration:underline;">用語集で見る</a>';
+      }
+    });
+  }
+
+  /* ---------------- 起動 ---------------- */
+  function start() {
+    var jobs = [];
+    // BudouX は全ページ
+    jobs.push(loadScript(base + 'vendor/budoux-ja.min.js').then(applyBudoux).catch(function () {}));
+    if (glossEnabled) {
+      loadCss(base + 'vendor/tippy.css');
+      jobs.push(
+        loadScript(base + 'glossary-terms.js')
+          .then(function () { return loadScript(base + 'vendor/tippy-bundle.umd.min.js'); })
+          .then(function () { if (wrapGlossTerms() > 0) initTippy(); })
+          .catch(function () {})
+      );
+    }
+    return Promise.all(jobs);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+
+/* ============ v13.00 拡張（検索・カレンダー・注釈・スクロール・共有・PWA） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var rootBase = base.replace(/assets\/$/, ''); // サイトのルート（pagefind/ や sw.js の置き場）
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page === '') page = 'index.html';
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadCss(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  /* ---------------- 3) サイト内検索（Pagefind） ---------------- */
+  var searchUiLoaded = false;
+  function openSearch() {
+    var overlay = document.getElementById('site-search-overlay');
+    if (!overlay) return;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (!searchUiLoaded && window.PagefindUI) {
+      searchUiLoaded = true;
+      new window.PagefindUI({
+        element: '#site-search-ui',
+        bundlePath: rootBase + 'pagefind/',
+        showImages: false,
+        showSubResults: true,
+        resetStyles: false
+      });
+    }
+    var input = overlay.querySelector('.pagefind-ui__search-input');
+    if (input) setTimeout(function () { input.focus(); }, 60);
+  }
+  function closeSearch() {
+    var overlay = document.getElementById('site-search-overlay');
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function initSearch() {
+    var sns = document.querySelector('.site-header .site-sns');
+    if (!sns || document.getElementById('site-search-overlay')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sns-btn search-open-btn';
+    btn.setAttribute('aria-label', 'サイト内検索を開く');
+    btn.innerHTML = '<svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>検索</span>';
+    btn.addEventListener('click', function () {
+      if (window.PagefindUI) { openSearch(); return; }
+      loadCss(rootBase + 'pagefind/pagefind-ui.css');
+      loadScript(rootBase + 'pagefind/pagefind-ui.js').then(openSearch).catch(function () {});
+    });
+    sns.appendChild(btn);
+
+    var overlay = document.createElement('div');
+    overlay.id = 'site-search-overlay';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'サイト内検索');
+    overlay.innerHTML =
+      '<div class="search-panel">' +
+      '<div class="search-panel-head"><strong>サイト内検索</strong>' +
+      '<button type="button" class="search-close-btn" aria-label="検索を閉じる">閉じる<svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>' +
+      '<div id="site-search-ui"></div>' +
+      '<p class="search-note">Q&amp;A・用語集・解説ページ・マンガの説明文など、サイト全体から探せます。</p>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.search-close-btn').addEventListener('click', closeSearch);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSearch(); });
+  }
+
+  /* ---------------- 4) カレンダー登録（ics） ---------------- */
+  var ICS_INLINE_PAGES = ['kawaranai.html', 'tool.html']; // 自前の downloadICS 実装があるページは二重に付けない
+  function initIcs() {
+    if (ICS_INLINE_PAGES.indexOf(page) !== -1) return;
+    var btns = document.querySelectorAll('.ics-btn');
+    if (!btns.length) return;
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        loadScript(base + 'vendor/ics.min.js').then(function () {
+          if (!window.ICS) return;
+          var r = window.ICS.createEvent({
+            productId: '-//osaka-fukushuto-ouen//vote-reminder//JP',
+            uid: 'osaka-fukushuto-vote-20270411@ryonaidn.github.io',
+            title: '大阪副首都構想 住民投票（2027年4月11日（予定））',
+            description: '住民投票は2027年4月11日（予定）です。正式な投票日は今後決まります。最新情報は大阪市の公式情報でご確認ください。（非公式の応援サイトからの登録です）',
+            start: [2027, 4, 11],
+            end: [2027, 4, 12],
+            alarms: [{
+              action: 'display',
+              description: '明日は住民投票の日です（2027年4月11日（予定））',
+              trigger: { days: 1, before: true }
+            }]
+          });
+          if (r.error || !r.value) return;
+          var blob = new Blob([r.value], { type: 'text/calendar;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'osaka-fukushuto-vote-20270411.ics';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          var note = b.parentNode.querySelector('.ics-done-note');
+          if (!note) {
+            note = document.createElement('p');
+            note.className = 'ics-done-note note-small';
+            b.parentNode.insertBefore(note, b.nextSibling);
+          }
+          note.textContent = 'カレンダー用ファイル（.ics）を保存しました。開くと、2027年4月11日（予定）で予定を登録できます。';
+        }).catch(function () {});
+      });
+    });
+  }
+
+  /* ---------------- 5) 手描き風アノテーション（Rough Notation） ---------------- */
+  function initAnnotate() {
+    var els = document.querySelectorAll('[data-annotate]');
+    if (!els.length) return;
+    loadScript(base + 'vendor/rough-notation.iife.min.js').then(function () {
+      if (!window.RoughNotation) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var el = en.target;
+          io.unobserve(el);
+          var type = el.getAttribute('data-annotate') || 'underline';
+          var color = el.getAttribute('data-annotate-color') ||
+            (type === 'circle' ? '#00693a' : '#dd7a08');
+          window.RoughNotation.annotate(el, {
+            type: type, color: color, animate: true, animationDuration: 700, padding: 2
+          }).show();
+        });
+      }, { threshold: 0.4 });
+      els.forEach(function (el) { io.observe(el); });
+    }).catch(function () {});
+  }
+
+  /* ---------------- 6) スムーズスクロール（Lenis、マンガページのみ） ---------------- */
+  var LENIS_PAGES = ['longmanga.html', 'manga.html'];
+  function initLenis() {
+    if (LENIS_PAGES.indexOf(page) === -1) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    loadScript(base + 'vendor/lenis.min.js').then(function () {
+      if (!window.Lenis) return;
+      var lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1 });
+      function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }).catch(function () {});
+  }
+
+  /* ---------------- 7) 共有ボタン ----------------
+     フッターの「このページを広める」は seasonal.js 側の共通実装（.page-share-sec）に一本化したため、
+     ここでは注入しない（二重表示の防止。v27.30で一本化） */
+
+  /* ---------------- 8) Service Worker 登録 ---------------- */
+  function initSw() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    navigator.serviceWorker.register(rootBase + 'sw.js').then(function (reg) {
+      reg.update();
+      setInterval(function () { reg.update(); }, 30 * 60 * 1000);
+    }).catch(function () {});
+  }
+
+  function start2() {
+    initSearch();
+    initIcs();
+    initAnnotate();
+    initLenis();
+    initSw();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start2);
+  } else {
+    start2();
+  }
+})();
+
+/* ============ v13.10 拡張（画像ビューア・達成演出・検索のかな補助） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page === '') page = 'index.html';
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadCss(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  /* ---------------- 9) 画像ビューア（PhotoSwipe） ----------------
+     マンガ（4コマ・長編）／図解GIF集／素材集／ブログの本文画像をクリックで
+     拡大表示する。リンク・ボタン内の画像や小さなアイコンは対象外。
+     動的に描画される画像（マンガ・ブログ）にも効くよう、クリック時点で
+     ページ内の対象画像を集めてデータソースを作る委譲方式。 */
+  var PSWP_PAGES = ['manga.html', 'longmanga.html', 'gif.html', 'library.html', 'blog.html'];
+  function pswpTarget(img) {
+    if (!img.closest('main')) return false;
+    if (img.closest('a, button, header, footer, nav, form, .gururin-spot, .no-pswp')) return false;
+    if (img.classList.contains('site-brand-mark') || img.classList.contains('char-icon')) return false;
+    if (img.naturalWidth && img.naturalWidth > 0 && img.naturalWidth < 160) return false;
+    return true;
+  }
+  function initPhotoSwipe() {
+    if (PSWP_PAGES.indexOf(page) === -1) return;
+    document.body.setAttribute('data-pswp', 'on');
+    var loading = null;
+    document.addEventListener('click', function (e) {
+      var img = (e.target && e.target.closest) ? e.target.closest('img') : null;
+      if (!img || !pswpTarget(img)) return;
+      var imgs = Array.prototype.filter.call(document.querySelectorAll('main img'), pswpTarget);
+      var idx = imgs.indexOf(img);
+      if (idx === -1) return;
+      e.preventDefault();
+      var open = function () {
+        if (!window.PhotoSwipe) return;
+        var items = imgs.map(function (im) {
+          var w = im.naturalWidth, h = im.naturalHeight;
+          if (!w || !h) {
+            var r = im.getBoundingClientRect();
+            w = 1200;
+            h = (r.width > 0 && r.height > 0) ? Math.round(1200 * r.height / r.width) : 1200;
+          }
+          return { src: im.currentSrc || im.src, width: w, height: h, alt: im.alt || '' };
+        });
+        var pswp = new window.PhotoSwipe({ dataSource: items, index: idx, bgOpacity: 0.92 });
+        pswp.init();
+      };
+      if (window.PhotoSwipe) { open(); return; }
+      if (!loading) {
+        loadCss(base + 'vendor/photoswipe.css');
+        loading = loadScript(base + 'vendor/photoswipe.umd.min.js');
+      }
+      loading.then(open).catch(function () {});
+    });
+  }
+
+  /* ---------------- 10) 達成モーメントの紙吹雪（canvas-confetti） ----------------
+     出しどころは達成場面だけに限定する：
+     ・クイズ（quiz.html）で全問正解したとき（結果表示を監視）
+     ・隠れぐるりん全16体コンプリートのとき（seasonal.js から呼ばれる）
+     ・応援ツールで「賛成な理由」カードを保存したとき（tool.html） */
+  var confettiLoading = null;
+  window.__fukushutoConfetti = function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var fire = function () {
+      if (!window.confetti) return;
+      window.confetti({
+        particleCount: 80, spread: 70, startVelocity: 30,
+        origin: { y: 0.65 }, disableForReducedMotion: true,
+        colors: ['#00693a', '#35a852', '#f2a007', '#ffffff']
+      });
+    };
+    if (window.confetti) { fire(); return; }
+    if (!confettiLoading) confettiLoading = loadScript(base + 'vendor/confetti.browser.js');
+    confettiLoading.then(fire).catch(function () {});
+  };
+  function initAchievementConfetti() {
+    if (page === 'quiz.html') {
+      var result = document.getElementById('quiz-result');
+      if (result && window.MutationObserver) {
+        var lastText = '';
+        new MutationObserver(function () {
+          var t = result.textContent || '';
+          if (t && t !== lastText && t.indexOf('全問正解') !== -1) {
+            lastText = t;
+            window.__fukushutoConfetti();
+          }
+        }).observe(result, { childList: true, characterData: true, subtree: true });
+      }
+    }
+    if (page === 'tool.html') {
+      ['reason-download', 'reason-dom-download'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener('click', function () {
+          setTimeout(function () { window.__fukushutoConfetti(); }, 350);
+        });
+      });
+    }
+  }
+
+  /* ---------------- 11) 検索のかな補助（WanaKana） ----------------
+     Pagefind の検索窓にローマ字で入力されたら、かな変換した候補を
+     「『○○』で検索する」ボタンとして提示する（自動では書き換えない）。 */
+  var kanaLoading = null;
+  function attachKanaAssist(input) {
+    var holder = document.getElementById('site-search-ui');
+    if (!holder || document.querySelector('.kana-suggest')) return;
+    var bar = document.createElement('div');
+    bar.className = 'kana-suggest';
+    bar.hidden = true;
+    bar.innerHTML = '<span class="kana-suggest-label">ローマ字で入力されました。</span>' +
+      '<button type="button" class="kana-suggest-btn"></button>';
+    holder.appendChild(bar);
+    var btn = bar.querySelector('.kana-suggest-btn');
+    var currentKana = '';
+    btn.addEventListener('click', function () {
+      if (!currentKana) return;
+      input.value = currentKana;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+      bar.hidden = true;
+    });
+    input.addEventListener('input', function () {
+      var v = input.value.trim();
+      if (!/^[a-zA-Z][a-zA-Z0-9 '\-]*$/.test(v)) { bar.hidden = true; return; }
+      var show = function () {
+        if (!window.wanakana) return;
+        var kana = window.wanakana.toHiragana(v);
+        if (!kana || kana === v || !/[ぁ-ん]/.test(kana)) { bar.hidden = true; return; }
+        currentKana = kana;
+        btn.textContent = '「' + kana + '」で検索する';
+        bar.hidden = false;
+      };
+      if (window.wanakana) { show(); return; }
+      if (!kanaLoading) kanaLoading = loadScript(base + 'vendor/wanakana.min.js');
+      kanaLoading.then(show).catch(function () {});
+    });
+  }
+  function initKanaAssist() {
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () {
+      var input = document.querySelector('.pagefind-ui__search-input');
+      if (!input) return;
+      mo.disconnect();
+      attachKanaAssist(input);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function start3() {
+    initPhotoSwipe();
+    initAchievementConfetti();
+    initKanaAssist();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start3);
+  } else {
+    start3();
+  }
+})();
+
+/* ============ v13.20 拡張（動画の軽量化・先読み・目次・見出しアンカー） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page === '') page = 'index.html';
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadCss(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  /* ---------------- 12) YouTube 埋め込みの軽量表示（lite-youtube-embed） ----------------
+     <lite-youtube> があるページでのみ読み込む。サムネイルは自前ホストの
+     画像を要素の背景に指定済み（無指定だと YouTube の画像CDNから取る）。 */
+  function initLiteYoutube() {
+    if (!document.querySelector('lite-youtube')) return;
+    loadCss(base + 'vendor/lite-yt-embed.css');
+    loadScript(base + 'vendor/lite-yt-embed.js').catch(function () {});
+  }
+
+  /* ---------------- 13) リンク先読み（quicklink） ----------------
+     画面に入った同一サイト内のリンクだけを、アイドル時間に先読みする。
+     データセーバー有効時と低速回線（2G相当）では何もしない。
+     同一ページ内アンカーと、ダウンロード系ファイルは対象外。 */
+  function initQuicklink() {
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g/.test(conn.effectiveType || ''))) return;
+    var start = function () {
+      loadScript(base + 'vendor/quicklink.umd.js').then(function () {
+        if (!window.quicklink) return;
+        window.quicklink.listen({
+          origins: [location.hostname],
+          ignores: [
+            function (uri) {
+              try {
+                var u = new URL(uri, location.href);
+                return u.pathname === location.pathname && !!u.hash;
+              } catch (e) { return false; }
+            },
+            function (uri, elem) {
+              return !!(elem && elem.hasAttribute && elem.hasAttribute('download'));
+            },
+            /\.(?:mp4|webp|jpe?g|png|gif|ics|zip|pdf)(?:\?|$)/i
+          ]
+        });
+      }).catch(function () {});
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(start, { timeout: 3000 });
+    } else {
+      setTimeout(start, 1200);
+    }
+  }
+
+  /* ---------------- 見出しへの id 付与（目次・アンカー共用） ----------------
+     対象ページの main 内 h2/h3 に、文書順で sec-1, sec-2… の id を付ける。
+     既に id がある見出しはそのまま使う。 */
+  var ANCHOR_PAGES = ['concept.html', 'taian.html', 'kawaranai.html', 'vision.html', 'kyotei.html', 'numbers.html'];
+  var TOC_PAGES = ['concept.html', 'kawaranai.html'];
+  function assignHeadingIds() {
+    if (ANCHOR_PAGES.indexOf(page) === -1) return;
+    var n = 0;
+    document.querySelectorAll('main h2, main h3').forEach(function (h) {
+      if (!h.id) { n += 1; h.id = 'sec-' + n; }
+    });
+  }
+
+  /* ---------------- 14) 見出しアンカーリンク（AnchorJS） ----------------
+     長文ページの見出しに、ホバーで「#」リンクを出す。その節を指す
+     URL（…#sec-3）を共有に使える。タッチ環境では CSS で非表示。 */
+  function initAnchors() {
+    if (ANCHOR_PAGES.indexOf(page) === -1) return;
+    loadScript(base + 'vendor/anchor.min.js').then(function () {
+      if (!window.anchors) return;
+      window.anchors.options = { icon: '#', placement: 'right', visible: 'hover' };
+      window.anchors.add('main h2, main h3');
+    }).catch(function () {});
+  }
+
+  /* ---------------- 15) 目次（tocbot、対象ページ限定） ----------------
+     「構想の中身」「変わらないこと」の冒頭（.sec-head の直後）に、
+     折りたたみ式の目次を差し込む。スクロール位置に応じた現在地表示つき。 */
+  function initToc() {
+    if (TOC_PAGES.indexOf(page) === -1) return;
+    var head = document.querySelector('main .sec-head');
+    if (!head) return;
+    var details = document.createElement('details');
+    details.className = 'toc-box';
+    var summary = document.createElement('summary');
+    summary.textContent = 'このページの目次';
+    var nav = document.createElement('nav');
+    nav.className = 'js-toc toc-nav';
+    nav.setAttribute('aria-label', 'このページの目次');
+    details.appendChild(summary);
+    details.appendChild(nav);
+    head.insertAdjacentElement('afterend', details);
+    loadCss(base + 'vendor/tocbot.css');
+    loadScript(base + 'vendor/tocbot.min.js').then(function () {
+      if (!window.tocbot) return;
+      window.tocbot.init({
+        tocSelector: '.js-toc',
+        contentSelector: 'main',
+        headingSelector: 'h2, h3',
+        hasInnerContainers: true,
+        orderedList: false,
+        scrollSmooth: false,
+        collapseDepth: 6
+      });
+    }).catch(function () {});
+  }
+
+  function start4() {
+    initLiteYoutube();
+    initQuicklink();
+    assignHeadingIds();
+    initAnchors();
+    initToc();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start4);
+  } else {
+    start4();
+  }
+})();
+
+/* ============ v13.30 拡張（初回ガイドツアー・データマップの拡大） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page === '') page = 'index.html';
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function loadCss(href) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* ---------------- 16) 初回ガイドツアー（Driver.js、トップのみ） ----------------
+     「はじめての人へ」の3ステップ・検索・住民投票の呼びかけを順に案内する。
+     初回訪問時に1回だけ自動で始める（localStorage で記録。ハッシュ付きの
+     ディープリンクでは始めない）。節内のボタンからいつでも再生できる。
+     動きを減らす設定の人には自動開始しない（ボタンからは使える）。 */
+  var TOUR_KEY = 'fukushuto-tour-v1330';
+  function tourSteps() {
+    var defs = [
+      { sel: '#hajimete', title: 'ようこそ！', desc: 'このサイトは、大阪副首都構想を応援する非公式サイトです。はじめての方向けに、歩き方を30秒で案内します。' },
+      { sel: '.steps3 .step3-card:nth-child(1)', title: 'ステップ1 ― まず動画でつかむ', desc: '60秒の動画で、構想の全体像をざっくりつかめます。' },
+      { sel: '.steps3 .step3-card:nth-child(2)', title: 'ステップ2 ― 読んで理解する', desc: 'ブログの基礎編で、副首都の仕組みをやさしく読み解けます。' },
+      { sel: '.steps3 .step3-card:nth-child(3)', title: 'ステップ3 ― クイズで試す', desc: '10問のクイズで、分かったつもりになっていないか腕試しできます。' },
+      { sel: '.search-open-btn', title: '知りたい言葉は検索で', desc: '画面上の「検索」から、サイト内を言葉で探せます。用語の意味もポップアップで出ます。' },
+      { sel: '#cta', title: '決めるのは住民投票です', desc: '是非は2027年4月11日（予定）の住民投票で決まります。まず知ることから、一緒に始めましょう。' }
+    ];
+    var steps = [];
+    defs.forEach(function (d) {
+      var el = document.querySelector(d.sel);
+      if (el) steps.push({ element: el, popover: { title: d.title, description: d.desc, side: 'bottom', align: 'start' } });
+    });
+    return steps;
+  }
+  function startTour() {
+    var factory = null;
+    if (window.driver && window.driver.js && typeof window.driver.js.driver === 'function') factory = window.driver.js.driver;
+    else if (window.driver && typeof window.driver.driver === 'function') factory = window.driver.driver;
+    else if (typeof window.driver === 'function') factory = window.driver;
+    if (!factory) return;
+    var steps = tourSteps();
+    if (!steps.length) return;
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+    var d = factory({
+      showProgress: true,
+      progressText: '{{current}} / {{total}}',
+      nextBtnText: '次へ →',
+      prevBtnText: '← 戻る',
+      doneBtnText: 'おわる',
+      allowClose: true,
+      overlayOpacity: 0.55,
+      stagePadding: 6,
+      popoverClass: 'fukushuto-tour-popover',
+      steps: steps
+    });
+    d.drive();
+  }
+  function initTour() {
+    if (page !== 'index.html') return;
+    var sec = document.getElementById('hajimete');
+    if (!sec) return;
+    loadCss(base + 'vendor/driver.css');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tour-start-btn';
+    btn.textContent = '▶ サイトの歩き方ツアー（約30秒）';
+    btn.addEventListener('click', function () {
+      loadScript(base + 'vendor/driver.iife.min.js').then(startTour).catch(function () {});
+    });
+    sec.appendChild(btn);
+    var seen = false;
+    try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) { seen = true; }
+    if (!seen && !location.hash && !reducedMotion()) {
+      loadScript(base + 'vendor/driver.iife.min.js').then(function () {
+        setTimeout(startTour, 900);
+      }).catch(function () {});
+    }
+  }
+
+  /* ---------------- 17) データマップの拡大・移動（svg-pan-zoom、numbers のみ） ----------------
+     既存の自前SVGマップ（#ward-map）に、ドラッグ移動とピンチ／ボタンでの
+     拡大縮小だけを足す。区のタップ選択はそのまま使えるよう、ドラッグした
+     直後のクリックは飲み込む。ホイールズームは無効（ページのスクロールを
+     妨げないため）。拡大はボタンとピンチで行う。 */
+  function initWardMapZoom() {
+    if (page !== 'numbers.html') return;
+    var svg = document.getElementById('ward-map');
+    if (!svg) return;
+    // タブ等で隠れている間はサイズが測れないため、実際に見えた時点で初期化する
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io.disconnect();
+          setupWardMapZoom(svg);
+        });
+      }, { threshold: 0.05 });
+      io.observe(svg);
+    } else {
+      setupWardMapZoom(svg);
+    }
+  }
+  function setupWardMapZoom(svg, retried) {
+    if (!svg.getBoundingClientRect().width && !retried) {
+      setTimeout(function () { setupWardMapZoom(svg, true); }, 400);
+      return;
+    }
+    loadScript(base + 'vendor/svg-pan-zoom.min.js').then(function () {
+      if (typeof window.svgPanZoom !== 'function') return;
+      var downX = 0, downY = 0;
+      svg.addEventListener('pointerdown', function (e) { downX = e.clientX; downY = e.clientY; }, true);
+      svg.addEventListener('click', function (e) {
+        // ドラッグ（移動）の直後に発生するクリックは、区の選択として扱わない
+        var dx = e.clientX - downX, dy = e.clientY - downY;
+        if (dx * dx + dy * dy > 36) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
+      // タッチでは svg-pan-zoom がタップの click を飲み込み、区の要点が出ないことがある。
+      // 動いていない短いタップなら、タップ位置の区へ click を送り直して要点表示を確実に呼ぶ
+      // （本物の click が届いた場合でも、選択し直すだけで害はない）。
+      var downT = 0;
+      svg.addEventListener('pointerdown', function () { downT = Date.now(); }, true);
+      svg.addEventListener('pointerup', function (e) {
+        var dx = e.clientX - downX, dy = e.clientY - downY;
+        if (dx * dx + dy * dy > 36 || Date.now() - downT > 600) return;
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var path = el && el.closest ? el.closest('.ward-path') : null;
+        if (!path || !svg.contains(path)) return;
+        var cx = e.clientX, cy = e.clientY;
+        setTimeout(function () {
+          path.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
+        }, 0);
+      }, true);
+      var pz = window.svgPanZoom(svg, {
+        zoomEnabled: true,
+        panEnabled: true,
+        controlIconsEnabled: false,
+        dblClickZoomEnabled: false,
+        mouseWheelZoomEnabled: false,
+        fit: true,
+        center: true,
+        minZoom: 1,
+        maxZoom: 6,
+        zoomScaleSensitivity: 0.35
+      });
+      var wrap = svg.closest('.map-wrap');
+      if (wrap) {
+        var ctl = document.createElement('div');
+        ctl.className = 'map-zoom-controls';
+        ctl.setAttribute('role', 'group');
+        ctl.setAttribute('aria-label', '地図の拡大・縮小');
+        ctl.innerHTML =
+          '<button type="button" class="map-zoom-btn" data-z="in" aria-label="地図を拡大する"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>' +
+          '<button type="button" class="map-zoom-btn" data-z="out" aria-label="地図を縮小する"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>' +
+          '<button type="button" class="map-zoom-btn map-zoom-reset" data-z="reset"><svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>全体を表示</button>';
+        ctl.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-z]');
+          if (!b) return;
+          var z = b.getAttribute('data-z');
+          if (z === 'in') pz.zoomIn();
+          else if (z === 'out') pz.zoomOut();
+          else { pz.resetZoom(); pz.center(); }
+        });
+        wrap.appendChild(ctl);
+      }
+    }).catch(function () {});
+  }
+
+  function start5() {
+    initTour();
+    initWardMapZoom();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start5);
+  } else {
+    start5();
+  }
+})();
+
+/* ============ v13.40 拡張（実端末パフォーマンス計測・アイコン統一の残り） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------------- 18) 実端末パフォーマンス計測（web-vitals → GA4） ----------------
+     訪問者の実端末で Core Web Vitals（LCP／INP／CLS／FCP／TTFB）を測り、
+     導入済みの GA4（gtag）へイベントとして送る。送信先は GA4 のみで、
+     新たなデータの行き先は増やさない。gtag が無い環境では何もしない。
+     計測はアイドル時間に開始し、表示の邪魔をしない。 */
+  function sendVital(metric) {
+    window.gtag('event', metric.name, {
+      event_category: 'Web Vitals',
+      event_label: metric.id,
+      value: Math.round(metric.name === 'CLS' ? metric.delta * 1000 : metric.delta),
+      metric_id: metric.id,
+      metric_value: metric.value,
+      metric_delta: metric.delta,
+      metric_rating: metric.rating,
+      non_interaction: true
+    });
+  }
+  function initWebVitals() {
+    if (typeof window.gtag !== 'function') return;
+    var start = function () {
+      loadScript(base + 'vendor/web-vitals.iife.js').then(function () {
+        var wv = window.webVitals;
+        if (!wv) return;
+        wv.onCLS(sendVital);
+        wv.onINP(sendVital);
+        wv.onLCP(sendVital);
+        wv.onFCP(sendVital);
+        wv.onTTFB(sendVital);
+      }).catch(function () {});
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(start, { timeout: 3000 });
+    } else {
+      window.addEventListener('load', function () { setTimeout(start, 1500); });
+    }
+  }
+
+  /* ---------------- 19) アイコン統一（lucide）: カレンダー登録ボタン ----------------
+     .ics-btn の先頭にカレンダーの線画アイコンを付ける（自前実装のボタンが
+     あるページも含め、全ページで見た目を揃える）。 */
+  var CALENDAR_ICON = '<svg class="lucide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>';
+  function initIcsIcons() {
+    var btns = document.querySelectorAll('.ics-btn');
+    btns.forEach(function (b) {
+      if (b.querySelector('svg.lucide-icon')) return;
+      var holder = document.createElement('span');
+      holder.innerHTML = CALENDAR_ICON;
+      b.insertBefore(holder.firstChild, b.firstChild);
+    });
+  }
+
+  function start6() {
+    initWebVitals();
+    initIcsIcons();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start6);
+  } else {
+    start6();
+  }
+})();
+
+/* ============ v13.50 拡張（数字の演出・区の散布図） ============ */
+(function () {
+  'use strict';
+
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page === '') page = 'index.html';
+  if (page !== 'numbers.html') return;
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function whenVisible(el, cb) {
+    if (!('IntersectionObserver' in window)) { cb(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { io.disconnect(); cb(); }
+      });
+    }, { rootMargin: '120px' });
+    io.observe(el);
+  }
+
+  /* ---------------- 20) 数字のカウントアップ（CountUp.js、numbers のみ） ----------------
+     [data-countup] を付けた統計値だけが対象。元のテキストが確定値として
+     HTML に残っており、演出は上乗せのみ（失敗しても数字は正しく読める）。
+     動きを減らす設定では演出をせず、確定値のままにする。 */
+  function initCountUp() {
+    var els = document.querySelectorAll('[data-countup]');
+    if (!els.length || reducedMotion()) return;
+    loadScript(base + 'vendor/countUp.umd.js').then(function () {
+      if (!window.countUp || !window.countUp.CountUp) return;
+      els.forEach(function (el) {
+        whenVisible(el, function () {
+          var cu = new window.countUp.CountUp(el, parseFloat(el.getAttribute('data-countup')), {
+            startVal: 0,
+            duration: 1.4,
+            decimalPlaces: parseInt(el.getAttribute('data-decimals') || '0', 10),
+            separator: ',',
+            decimal: '.',
+            prefix: el.getAttribute('data-prefix') || '',
+            suffix: el.getAttribute('data-suffix') || ''
+          });
+          if (cu && !cu.error) cu.start();
+        });
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------------- 21) 24区の散布図（D3.js、numbers のみ） ----------------
+     横軸＝子ども割合（15歳未満）、縦軸＝高齢化率（65歳以上）。点の色は
+     データマップと同じ、協定書案での特別区の区割り。データはデータマップと
+     同じ公表資料（大阪市・住民基本台帳人口、令和8年9月末日現在）に基づく
+     numbers.html 内の区別統計と同値。 */
+  var SCATTER_DATA = [{"name":"北区","sp":"北区","pop":144409,"elderly":17.5,"kids":10.0},{"name":"都島区","sp":"北区","pop":108148,"elderly":24.0,"kids":10.1},{"name":"福島区","sp":"北区","pop":83004,"elderly":18.2,"kids":11.3},{"name":"此花区","sp":"淀川区","pop":64145,"elderly":27.0,"kids":10.2},{"name":"中央区","sp":"中央区","pop":120987,"elderly":14.2,"kids":9.7},{"name":"西区","sp":"中央区","pop":113620,"elderly":14.6,"kids":10.7},{"name":"港区","sp":"中央区","pop":80911,"elderly":25.7,"kids":8.8},{"name":"大正区","sp":"中央区","pop":61777,"elderly":30.5,"kids":8.9},{"name":"天王寺区","sp":"天王寺区","pop":86142,"elderly":19.5,"kids":14.0},{"name":"浪速区","sp":"中央区","pop":79483,"elderly":15.1,"kids":6.3},{"name":"西淀川区","sp":"淀川区","pop":98852,"elderly":24.4,"kids":9.5},{"name":"淀川区","sp":"淀川区","pop":189137,"elderly":21.3,"kids":8.8},{"name":"東淀川区","sp":"淀川区","pop":174414,"elderly":23.9,"kids":8.7},{"name":"東成区","sp":"天王寺区","pop":89397,"elderly":22.7,"kids":9.2},{"name":"生野区","sp":"天王寺区","pop":127956,"elderly":27.9,"kids":8.9},{"name":"旭区","sp":"北区","pop":91765,"elderly":28.1,"kids":10.2},{"name":"城東区","sp":"北区","pop":171337,"elderly":24.6,"kids":11.0},{"name":"鶴見区","sp":"北区","pop":111360,"elderly":23.0,"kids":12.8},{"name":"阿倍野区","sp":"天王寺区","pop":113500,"elderly":24.5,"kids":12.4},{"name":"住之江区","sp":"中央区","pop":117143,"elderly":31.0,"kids":9.2},{"name":"住吉区","sp":"天王寺区","pop":153603,"elderly":26.6,"kids":10.3},{"name":"東住吉区","sp":"天王寺区","pop":135300,"elderly":26.9,"kids":10.9},{"name":"平野区","sp":"天王寺区","pop":186847,"elderly":28.1,"kids":9.8},{"name":"西成区","sp":"中央区","pop":104298,"elderly":33.4,"kids":6.3}];
+  var SCATTER_COLORS = { '中央区': '#EE7623', '北区': '#54B07A', '淀川区': '#A8CC3E', '天王寺区': '#F0C631' };
+
+  function drawScatter() {
+    var host = document.getElementById('ward-scatter');
+    if (!host || !window.d3 || host.querySelector('svg')) return;
+    var read = document.getElementById('scatter-read');
+    var W = Math.min(host.clientWidth || 760, 760);
+    var H = W < 560 ? 400 : 440;
+    var M = { top: 16, right: 18, bottom: 46, left: 48 };
+    var d3 = window.d3;
+    var svg = d3.select(host).append('svg')
+      .attr('viewBox', '0 0 ' + W + ' ' + H)
+      .attr('class', 'scatter-svg')
+      .attr('aria-hidden', 'true');
+    var x = d3.scaleLinear().domain([5, 15]).range([M.left, W - M.right]);
+    var y = d3.scaleLinear().domain([12, 36]).range([H - M.bottom, M.top]);
+
+    var gx = svg.append('g').attr('class', 'scatter-grid');
+    x.ticks(5).forEach(function (t) {
+      gx.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', M.top).attr('y2', H - M.bottom);
+    });
+    var gy = svg.append('g').attr('class', 'scatter-grid');
+    y.ticks(6).forEach(function (t) {
+      gy.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', y(t)).attr('y2', y(t));
+    });
+    var ax = svg.append('g').attr('class', 'scatter-axis')
+      .attr('transform', 'translate(0,' + (H - M.bottom) + ')')
+      .call(d3.axisBottom(x).ticks(5).tickFormat(function (t) { return t + '%'; }));
+    var ay = svg.append('g').attr('class', 'scatter-axis')
+      .attr('transform', 'translate(' + M.left + ',0)')
+      .call(d3.axisLeft(y).ticks(6).tickFormat(function (t) { return t + '%'; }));
+    ax.select('.domain').remove();
+    ay.select('.domain').remove();
+    svg.append('text').attr('class', 'scatter-axis-label')
+      .attr('x', (M.left + W - M.right) / 2).attr('y', H - 8)
+      .attr('text-anchor', 'middle').text('子ども割合（15歳未満）→');
+    svg.append('text').attr('class', 'scatter-axis-label')
+      .attr('transform', 'rotate(-90)')
+      .attr('x', -(M.top + H - M.bottom) / 2).attr('y', 14)
+      .attr('text-anchor', 'middle').text('高齢化率（65歳以上）→');
+
+    var selected = null;
+    var groups = svg.selectAll('g.scatter-dot')
+      .data(SCATTER_DATA).enter().append('g')
+      .attr('class', 'scatter-dot')
+      .attr('transform', function (d) { return 'translate(' + x(d.kids) + ',' + y(d.elderly) + ')'; });
+    groups.append('title').text(function (d) {
+      return d.name + '：高齢化率 ' + d.elderly + '%／子ども割合 ' + d.kids + '%';
+    });
+    groups.append('circle')
+      .attr('r', 10)
+      .attr('fill', function (d) { return SCATTER_COLORS[d.sp] || '#999'; });
+    groups.append('text')
+      .attr('x', 14).attr('y', 4)
+      .text(function (d) { return d.name; });
+    groups.on('click', function (event, d) {
+      if (selected) selected.classed('is-selected', false);
+      selected = d3.select(this);
+      selected.classed('is-selected', true);
+      if (read) {
+        read.textContent = d.name + '（特別区は' + d.sp + '）― 高齢化率 ' + d.elderly +
+          '%／子ども割合 ' + d.kids + '%／人口 ' + d.pop.toLocaleString('ja-JP') + '人';
+      }
+    });
+  }
+
+  function initScatter() {
+    var host = document.getElementById('ward-scatter');
+    if (!host) return;
+    whenVisible(host, function () {
+      loadScript(base + 'vendor/d3.min.js').then(drawScatter).catch(function () {
+        var read = document.getElementById('scatter-read');
+        if (read) read.textContent = '散布図を読み込めませんでした。区ごとの数字は、上のデータマップで区をタップすると見られます。';
+      });
+    });
+  }
+
+  function start7() {
+    initCountUp();
+    initScatter();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start7);
+  } else {
+    start7();
+  }
+})();
+
+/* ---------------- 22) 「サイトの使い方」ポップアップ ----------------
+   訪問のたびに右下へ小さく表示する（flyer-print.html は enhance.js を
+   読まないため自動で対象外）。背景は覆わず、スクロールや他の操作は
+   妨げない。「次回から表示しない」にチェックして閉じた端末では
+   localStorage に記録し、以後は表示しない。 */
+(function () {
+  'use strict';
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  var KEY = 'fukushuto.guidePopup.hide';
+
+  function hidden() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+  if (hidden()) return;
+
+  var css = [
+    '.guide-pop{position:fixed;right:16px;bottom:16px;z-index:9990;width:min(342px,calc(100vw - 32px));',
+    'background:var(--surface,#fff);color:var(--ink,#1d2417);border:1px solid var(--line,#d8dcd0);',
+    'border-radius:14px;box-shadow:0 10px 32px rgba(20,30,10,.28);padding:14px 16px 12px;',
+    'font-size:14px;line-height:1.55;opacity:0;transform:translateY(10px);',
+    'transition:opacity .35s ease,transform .35s ease}',
+    '.guide-pop.show{opacity:1;transform:none}',
+    '.guide-pop h2{font-size:16px;margin:0 28px 4px 0;line-height:1.4}',
+    '.guide-pop p{margin:0 0 8px;color:var(--ink-soft,#46523c)}',
+    '.guide-pop .gp-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;',
+    'background:var(--surface-2,#eff1ea);color:var(--ink,#1d2417);font-size:16px;line-height:1;cursor:pointer}',
+    '.guide-pop .gp-links{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}',
+    '.guide-pop .gp-links a{color:var(--blue,#00693a);font-weight:700;text-decoration:none}',
+    '.guide-pop .gp-links a:hover{text-decoration:underline}',
+    '.guide-pop .gp-corners{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}',
+    '.guide-pop .gp-corners a{display:block;text-align:center;padding:7px 4px;border:1px solid var(--line,#d8dcd0);',
+    'border-radius:9px;color:var(--ink,#1d2417);text-decoration:none;font-weight:700;background:var(--surface-2,#eff1ea)}',
+    '.guide-pop .gp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;',
+    'border-top:1px solid var(--line,#d8dcd0);padding-top:10px}',
+    '.guide-pop .gp-foot label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}',
+    '.guide-pop .gp-foot input{width:16px;height:16px;accent-color:var(--blue,#00693a)}',
+    '.guide-pop .gp-close{border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:700;',
+    'background:var(--blue,#00693a);color:#fff;font-size:14px}',
+    '@media (prefers-reduced-motion: reduce){.guide-pop{transition:none}}',
+    '@media print{.guide-pop{display:none}}'
+  ].join('');
+
+  function build() {
+    if (hidden() || document.querySelector('.guide-pop')) return;
+    var style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    var pop = document.createElement('div');
+    pop.className = 'guide-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'サイトの使い方のご案内');
+    var detailRow = page === 'guide.html' ? '' :
+      '<li><a href="' + base + 'guide.html">詳しい使い方を見る →</a></li>';
+    pop.innerHTML =
+      '<button type="button" class="gp-x" aria-label="閉じる">×</button>' +
+      '<h2>🧭 サイトの使い方</h2>' +
+      '<p>はじめての方へ。このサイトの歩き方を、短くご案内します。</p>' +
+      '<ul class="gp-links">' +
+      '<li><a href="' + base + 'gururin-chat.html">🌀 ぐるりんに聞く（質問を選ぶだけ）</a></li>' +
+      '<li><a href="' + base + 'shindan.html">🔍 関心から探す ― 入口診断</a></li>' +
+      '<li><a href="' + base + 'michinori.html">🗓️ 2031年までの道のり（年表）</a></li>' +
+      detailRow +
+      '</ul>' +
+      '<div class="gp-corners">' +
+      '<a href="' + base + 'concept.html">知る</a>' +
+      '<a href="' + base + 'qa.html">疑問に答える</a>' +
+      '<a href="' + base + 'manga.html">楽しむ</a>' +
+      '<a href="' + base + 'vote.html">参加する・広める</a>' +
+      '</div>' +
+      '<div class="gp-foot">' +
+      '<label><input type="checkbox" class="gp-noshow"> 次回から表示しない</label>' +
+      '<button type="button" class="gp-close">閉じる</button>' +
+      '</div>';
+    document.body.appendChild(pop);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { pop.classList.add('show'); });
+    });
+    function close() {
+      var chk = pop.querySelector('.gp-noshow');
+      if (chk && chk.checked) {
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      }
+      pop.classList.remove('show');
+      setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 380);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    pop.querySelector('.gp-x').addEventListener('click', close);
+    pop.querySelector('.gp-close').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+  }
+
+  function tryShow(tries) {
+    /* トップのガイドツアー（Driver.js）表示中は重ならないよう少し待つ */
+    if (document.querySelector('.driver-overlay, .driver-active-element, .driver-popover')) {
+      if (tries < 6) setTimeout(function () { tryShow(tries + 1); }, 1500);
+      return;
+    }
+    build();
+  }
+
+  function start() { setTimeout(function () { tryShow(0); }, 700); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+
+/* ---------------- 23) 「あなたの考えチェック」ポップアップ（トップページのみ） ----------------
+   v26.10 で追加。トップページを開いたときに右下へ小さく表示し、
+   あなたの考えチェック（tool.html#tool-shindan）へ案内する。
+   使い方ポップアップ（22）と同時に出て重ならないよう、使い方
+   ポップアップが表示される回（＝「次回から表示しない」が未設定の
+   端末）ではそちらを優先し、このポップアップは出さない。使い方
+   ポップアップを出さない設定にした端末で、次回以降に表示される。
+   こちらも「次回から表示しない」にチェックして閉じた端末では
+   localStorage に記録し、以後は表示しない（作法は 22 と同じ）。 */
+(function () {
+  'use strict';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (page !== 'index.html' && page !== '') return;
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var KEY = 'fukushuto.vmPopup.hide';
+  var GUIDE_KEY = 'fukushuto.guidePopup.hide';
+
+  function get(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  if (get(KEY) === '1') return;
+  /* 使い方ポップアップが表示される回は、そちらを優先して出さない */
+  if (get(GUIDE_KEY) !== '1') return;
+
+  var css = [
+    '.vm-pop{position:fixed;right:16px;bottom:16px;z-index:9989;width:min(342px,calc(100vw - 32px));',
+    'background:var(--surface,#fff);color:var(--ink,#1d2417);border:1px solid var(--line,#d8dcd0);',
+    'border-radius:14px;box-shadow:0 10px 32px rgba(20,30,10,.28);padding:14px 16px 12px;',
+    'font-size:14px;line-height:1.55;opacity:0;transform:translateY(10px);',
+    'transition:opacity .35s ease,transform .35s ease}',
+    '.vm-pop.show{opacity:1;transform:none}',
+    '.vm-pop h2{font-size:16px;margin:0 28px 4px 0;line-height:1.4}',
+    '.vm-pop p{margin:0 0 8px;color:var(--ink-soft,#46523c)}',
+    '.vm-pop .vp-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;',
+    'background:var(--surface-2,#eff1ea);color:var(--ink,#1d2417);font-size:16px;line-height:1;cursor:pointer}',
+    '.vm-pop .vp-cta{margin:0 0 10px}',
+    '.vm-pop .vp-cta a{display:block;text-align:center;padding:10px 8px;border-radius:9px;',
+    'background:var(--blue,#00693a);color:#fff;font-weight:700;text-decoration:none}',
+    '.vm-pop .vp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;',
+    'border-top:1px solid var(--line,#d8dcd0);padding-top:10px}',
+    '.vm-pop .vp-foot label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}',
+    '.vm-pop .vp-foot input{width:16px;height:16px;accent-color:var(--blue,#00693a)}',
+    '.vm-pop .vp-close{border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:700;',
+    'background:var(--surface-2,#eff1ea);color:var(--ink,#1d2417);font-size:14px}',
+    '@media (prefers-reduced-motion: reduce){.vm-pop{transition:none}}',
+    '@media print{.vm-pop{display:none}}'
+  ].join('');
+
+  function build() {
+    if (get(KEY) === '1' || document.querySelector('.vm-pop, .guide-pop')) return;
+    var style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    var pop = document.createElement('div');
+    pop.className = 'vm-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'あなたの考えチェックのご案内');
+    pop.innerHTML =
+      '<button type="button" class="vp-x" aria-label="閉じる">×</button>' +
+      '<h2>📊 賛成か反対か、迷っていませんか？</h2>' +
+      '<p>副首都構想の主な論点10問に答えると、あなたの「賛成割合」が分かる診断ができました。選挙のボートマッチのような道具です。</p>' +
+      '<p class="vp-cta"><a href="' + base + 'tool-shindan.html">あなたの考えチェックをやってみる →</a></p>' +
+      '<div class="vp-foot">' +
+      '<label><input type="checkbox" class="vp-noshow"> 次回から表示しない</label>' +
+      '<button type="button" class="vp-close">閉じる</button>' +
+      '</div>';
+    document.body.appendChild(pop);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { pop.classList.add('show'); });
+    });
+    function close() {
+      var chk = pop.querySelector('.vp-noshow');
+      if (chk && chk.checked) {
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      }
+      pop.classList.remove('show');
+      setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 380);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    pop.querySelector('.vp-x').addEventListener('click', close);
+    pop.querySelector('.vp-close').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+  }
+
+  function tryShow(tries) {
+    /* 使い方ポップアップやガイドツアー表示中は重ならないよう少し待つ */
+    if (document.querySelector('.guide-pop, .driver-overlay, .driver-active-element, .driver-popover')) {
+      if (tries < 6) setTimeout(function () { tryShow(tries + 1); }, 1500);
+      return;
+    }
+    build();
+  }
+
+  function start() { setTimeout(function () { tryShow(0); }, 1200); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+
+/* ============ v21.20 拡張（横開閉サイドタブ欄） ============
+   画面の左端に常駐する細いタブから開く、サイドバー式のページ一覧。
+   閉じた状態が既定で、本文や既存のUI（ヘッダーナビ・使い方ポップアップ・
+   文字サイズ切替）とは重ならない。開いたときはオーバーレイ表示で本文を
+   圧迫しない。リンク構成は再編後のトップナビ＋右上の補助リンクと一致。
+   flyer-print.html は enhance.js を読まないため自動で対象外。
+   v21.60 でリンク構成を「サイトの全部」へ拡充（全ページ＋応援ツールの
+   全項目をグループ別に記載）。 */
+(function () {
+  'use strict';
+  var scriptEl = document.currentScript;
+  var base = scriptEl ? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, '') : '';
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  var GROUPS = [
+    ["📚 知る", [["index.html", "🏠 トップ"], ["concept.html", "📘 構想の中身・ヒストリー"], ["jisseki.html", "📊 実績と課題"], ["kawaranai.html", "🏡 変わらないこと・わたしの区"], ["vision.html", "🔭 ビジョン・未来・世代"], ["news.html", "📰 ニュース"], ["numbers.html", "🔢 数字で見る大阪"], ["kyotei.html", "📜 協定書案の読み解き"], ["blog.html", "✏️ ブログ"], ["myward.html", "📍 あなたの区"], ["video.html", "🎬 動画"], ["radio.html", "📻 副首都ラジオ"], ["podcast.html", "🎙️ ポッドキャスト"], ["shindan.html", "🧭 関心別診断"], ["hikaku.html", "↔️ 比べてみる"], ["michinori.html", "🗓️ 2031年までの道のり"], ["ichinichi.html", "🌅 特別区の1日"], ["search.html", "🔍 横断検索"], ["contents.html", "🗂️ 全体目次"], ["reason.html", "💡 このサイトを作った理由"], ["moshi.html", "🕰️ もし、維新がいなかったら"], ["moshi2.html", "🕰️ もし、維新がいなかったら 第2弾"], ["tohyo-no-ato.html", "🔀 投票のあと"], ["mayoi.html", "📖 12の論点"]]],
+    ["❓ 疑問に答える", [["qa.html", "💬 チャット・Q&A"], ["taian.html", "⚖️ うそ？ほんと？判定所"], ["ronten.html", "🗺️ 論点マップ"]]],
+    ["🎈 楽しむ", [["manga.html", "🖼️ 4コマ漫画"], ["longmanga.html", "📗 長編マンガ"], ["quiz.html", "🎯 クイズ"], ["breakroom.html", "☕ 休憩室"]]],
+    ["📣 参加する・広める", [["vote.html", "🗳️ 住民投票"], ["tool.html", "📤 応援ツール・シェア"], ["info.html", "🏛️ 公式情報・プロジェクト"], ["family.html", "👨‍👩‍👧 家族で話すネタ集"], ["memo.html", "📝 わたしの投票メモ"]]],
+    ["📖 ライブラリ収蔵", [["gif.html", "🎞️ 図解GIF置き場"], ["kaiken.html", "🎤 記者会見まとめ"], ["flyer-print.html", "🖨️ 印刷用チラシ（A4）"]]],
+    ["🧰 応援ツール", [["tool-gen.html", "✍️ SNS投稿文ジェネレーター"], ["tool-frame.html", "⭕ 輪っかフレームメーカー"], ["tool-videokit.html", "🎥 動画作成キット"], ["tool-checker.html", "✅ 暮らしチェッカー"], ["tool-checker.html", "☑️ 投票できる？チェック"], ["tool-shindan.html", "📊 あなたの考えチェック"], ["tool-copy.html", "#️⃣ ハッシュタグ・文面コピペ集"], ["tool-reason.html", "❤️ 「私が賛成な理由」カード"], ["tool-qacard.html", "🎴 Q&A画像カード"], ["tool-wallpaper.html", "📱 スマホ壁紙メーカー"], ["tool-flyer.html", "📄 チラシ作成機"], ["flyer-maker.html", "🖨️ チラシ作成機（専用ページ）"], ["stamp-maker.html", "🌀 ぐるりんスタンプ風メーカー"]]],
+    ["🔧 応援ツール（その他の道具）", [["tool.html#tools-more", "📦 その他の道具（まとめ）"], ["tool-videoring.html", "🔄 動画輪っかメーカー"], ["tool-gifkit.html", "✨ GIF作成キット"], ["tool-gifmaker.html", "🧩 図解GIFメーカー"], ["tool-countdown.html", "⏳ 住民投票カウントダウン"], ["tool-cdimg.html", "📅 「あと○日」カウントダウン画像メーカー"], ["tool-poster.html", "🎫 応援カード作成機"], ["tool-header.html", "🌐 SNSヘッダー画像メーカー"], ["tool-pcwallpaper.html", "💻 PC壁紙メーカー"]]]
+  ];
+  /* v21.60：Ryo指示で、サイドタブ欄にサイトの全部を載せる形へ拡充した。
+     全ページ（ライブラリ収蔵の図解GIF置き場・記者会見まとめ、印刷用チラシ、
+     論点マップ＝ronten.html を含む）に加え、応援ツールは本体の道具と、
+     v21.50 で #tools-more へ移した9件まで、個別アンカーで記載する（全59リンク）。
+     補助リンク（使い方／ライブラリ／ぐるりんに聞く）は従来どおり上部のピル。 */
+  var UTILS = [['guide.html', '📖 使い方'], ['library.html', '📚 ライブラリ'], ['gururin-chat.html', '💬 ぐるりんに聞く']];
+
+  function hrefFor(f) {
+    if (f === 'index.html') return base ? 'index.html' : '../index.html';
+    return base + f;
+  }
+
+  var css = [
+    '.side-tab-toggle{position:fixed;left:0;top:38%;z-index:9980;writing-mode:vertical-rl;',
+    'background:var(--blue,#00693a);color:#fff;border:none;border-radius:0 10px 10px 0;',
+    'padding:14px 7px;font-size:13px;font-weight:700;letter-spacing:.12em;cursor:pointer;',
+    'box-shadow:2px 2px 10px rgba(20,30,10,.25);font-family:inherit}',
+    '.side-tab-toggle:hover{filter:brightness(1.12)}',
+    '.side-tab-backdrop{position:fixed;inset:0;z-index:9994;background:rgba(20,30,10,.38);',
+    'opacity:0;pointer-events:none;transition:opacity .28s ease}',
+    '.side-tab-backdrop.open{opacity:1;pointer-events:auto}',
+    '.side-tab-panel{position:fixed;left:0;top:0;z-index:9995;height:100dvh;width:min(320px,86vw);',
+    'background:var(--surface,#fff);color:var(--ink,#1d2417);box-shadow:4px 0 24px rgba(20,30,10,.3);',
+    'transform:translateX(-106%);transition:transform .3s ease;overflow-y:auto;overscroll-behavior:contain;',
+    'padding:0 0 20px;font-size:15px;line-height:1.5}',
+    '.side-tab-panel.open{transform:none}',
+    '.side-tab-panel .st-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;',
+    'background:var(--blue,#00693a);color:#fff;padding:12px 16px;font-weight:800;font-size:16px;z-index:1}',
+    '.side-tab-panel .st-x{background:rgba(255,255,255,.16);border:none;color:#fff;width:34px;height:34px;',
+    'border-radius:50%;font-size:17px;cursor:pointer;line-height:1}',
+    '.side-tab-panel .st-utils{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 2px}',
+    '.side-tab-panel .st-utils a{border:1px solid var(--line,#d8dcd0);border-radius:999px;padding:5px 12px;',
+    'color:var(--ink,#1d2417);text-decoration:none;font-weight:700;font-size:13px;background:var(--surface-2,#eff1ea)}',
+    '.side-tab-panel .st-group{padding:10px 16px 0}',
+    '.side-tab-panel .st-group h3{font-size:13px;margin:8px 0 6px;color:var(--blue,#00693a);',
+    'border-bottom:2px solid var(--line,#d8dcd0);padding-bottom:4px;letter-spacing:.06em}',
+    '.side-tab-panel .st-group ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}',
+    '.side-tab-panel .st-group a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink,#1d2417);text-decoration:none}',
+    '.side-tab-panel .st-group a:hover{background:var(--surface-2,#eff1ea)}',
+    '.side-tab-panel .st-group a.current{background:var(--surface-2,#eff1ea);font-weight:800;',
+    'box-shadow:inset 3px 0 0 var(--blue,#00693a)}',
+    '.side-tab-panel .st-note{padding:14px 16px 0;font-size:12px;color:var(--ink-soft,#46523c)}',
+    '@media (prefers-reduced-motion: reduce){.side-tab-panel,.side-tab-backdrop{transition:none}}',
+    '@media print{.side-tab-toggle,.side-tab-panel,.side-tab-backdrop{display:none}}'
+  ].join('');
+
+  function linkItem(f, t) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = hrefFor(f);
+    a.textContent = t;
+    if (f === page) { a.className = 'current'; a.setAttribute('aria-current', 'page'); }
+    li.appendChild(a);
+    return li;
+  }
+
+  function build() {
+    if (document.querySelector('.side-tab-panel')) return;
+    var style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'side-tab-toggle';
+    toggle.textContent = '≡ ページ一覧';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'side-tab-panel');
+    toggle.setAttribute('aria-label', 'サイドタブ（ページ一覧）を開く');
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'side-tab-backdrop';
+
+    var panel = document.createElement('nav');
+    panel.className = 'side-tab-panel';
+    panel.id = 'side-tab-panel';
+    panel.setAttribute('aria-label', 'サイドタブ（ページ一覧）');
+
+    var head = document.createElement('div');
+    head.className = 'st-head';
+    var title = document.createElement('span');
+    title.textContent = 'ページ一覧';
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'st-x';
+    x.textContent = '×';
+    x.setAttribute('aria-label', 'サイドタブを閉じる');
+    head.appendChild(title);
+    head.appendChild(x);
+    panel.appendChild(head);
+
+    var utils = document.createElement('div');
+    utils.className = 'st-utils';
+    UTILS.forEach(function (u) {
+      var a = document.createElement('a');
+      a.href = hrefFor(u[0]);
+      a.textContent = u[1];
+      if (u[0] === page) { a.className = 'current'; a.setAttribute('aria-current', 'page'); }
+      utils.appendChild(a);
+    });
+    panel.appendChild(utils);
+
+    GROUPS.forEach(function (g) {
+      var box = document.createElement('div');
+      box.className = 'st-group';
+      var h = document.createElement('h3');
+      h.textContent = g[0];
+      box.appendChild(h);
+      var ul = document.createElement('ul');
+      g[1].forEach(function (lk) { ul.appendChild(linkItem(lk[0], lk[1])); });
+      box.appendChild(ul);
+      panel.appendChild(box);
+    });
+
+    var note = document.createElement('p');
+    note.className = 'st-note';
+    note.textContent = 'このサイトは非公式の応援サイトです。大阪維新の会の公式サイトではありません。';
+    panel.appendChild(note);
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(panel);
+    document.body.appendChild(toggle);
+
+    var open = false;
+    var prevOverflow = '';
+    function setOpen(v) {
+      open = v;
+      panel.classList.toggle('open', v);
+      backdrop.classList.toggle('open', v);
+      toggle.setAttribute('aria-expanded', v ? 'true' : 'false');
+      if (v) {
+        prevOverflow = document.body.style.overflow || '';
+        document.body.style.overflow = 'hidden';
+        x.focus();
+      } else {
+        document.body.style.overflow = prevOverflow;
+        toggle.focus();
+      }
+    }
+    toggle.addEventListener('click', function () { setOpen(!open); });
+    x.addEventListener('click', function () { setOpen(false); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    panel.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'A') setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (open && e.key === 'Escape') setOpen(false);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else {
+    build();
+  }
+})();
+
+
+/* ============ v21.80 拡張（上部ナビのタブ切り替え） ============
+   上部ナビ（.topnav）のグループを、カテゴリのタブで切り替える形にする。
+   先頭の「はじめての人へ」が既定の選択状態。タブバーは JS が生成し、
+   JS が無効な環境では従来どおり全グループを表示する（.topnav-tabs を
+   付けたときだけ CSS で非選択グループを隠す）。 */
+(function () {
+  'use strict';
+  function init() {
+    var nav = document.querySelector('nav.topnav');
+    if (!nav) return;
+    var wrap = nav.querySelector('.wrap');
+    if (!wrap) return;
+    var groups = Array.prototype.slice.call(wrap.querySelectorAll('.nav-group'));
+    if (groups.length < 2) return;
+    var bar = document.createElement('div');
+    bar.className = 'navtab-bar';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'ナビのカテゴリ');
+    var tabs = [];
+    function activate(i) {
+      groups.forEach(function (g, j) { g.classList.toggle('navtab-active', j === i); });
+      tabs.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    }
+    groups.forEach(function (g, i) {
+      var labelEl = g.querySelector('.nav-group-label');
+      var name = labelEl ? labelEl.textContent.trim() : ('カテゴリ' + (i + 1));
+      var pid = 'navtab-panel-' + i;
+      g.setAttribute('role', 'tabpanel');
+      g.id = pid;
+      g.setAttribute('aria-labelledby', 'navtab-btn-' + i);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'navtab-btn';
+      b.id = 'navtab-btn-' + i;
+      b.textContent = name;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', pid);
+      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () { activate(i); });
+      bar.appendChild(b);
+      tabs.push(b);
+    });
+    bar.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var cur = tabs.indexOf(document.activeElement);
+      if (cur < 0) return;
+      var n = (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[n].focus();
+      activate(n);
+      e.preventDefault();
+    });
+    wrap.insertBefore(bar, groups[0]);
+    nav.classList.add('topnav-tabs');
+    activate(0);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+/* ---------------- 24) ダークモード切替（v26.60） ----------------
+   ヘッダーに「ダークモード：オン／オフ」ボタンを差し込む。
+   テーマの適用は <head> の早期スクリプトが html[data-theme] で行うため、
+   ここではボタンの表示反映と、クリック時の切替＋localStorage
+   （fukushuto.theme）への保存だけを行う（再読み込みなしで即時切替）。
+   保存値が無い端末では、OS側の配色変更にも追随する。 */
+(function () {
+  'use strict';
+  var KEY = 'fukushuto.theme';
+  function current() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function stored() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function render(btn) {
+    var dark = current() === 'dark';
+    btn.textContent = dark ? 'ダークモード：オン' : 'ダークモード：オフ';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  function init() {
+    var hi = document.querySelector('.site-header-inner');
+    if (!hi || document.getElementById('theme-toggle')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'theme-toggle';
+    btn.className = 'theme-toggle';
+    btn.setAttribute('title', '画面の明るさ（ダークモード）を切り替えます');
+    render(btn);
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { window.localStorage.setItem(KEY, next); } catch (e) {}
+      render(btn);
+    });
+    var snsEl = hi.querySelector('.site-sns');
+    if (snsEl) hi.insertBefore(btn, snsEl);
+    else hi.appendChild(btn);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function (e) {
+        var s = stored();
+        if (s === 'dark' || s === 'light') return;
+        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        render(btn);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+/* ---------------- 25) フッターの出典・更新履歴アコーディオン（v27.80） ----------------
+   全ページ共通：フッターの「画像の出典・ライセンス」と「更新履歴」を、
+   見出し＋小さな開閉ボタンだけが見える形に畳む（既定は閉じた状態）。
+   ページ側のインラインスクリプトで既に畳まれている更新履歴は二重に処理しない。
+   中身（ul）は削除せず、その場で .acc-panel に包むだけなので、id やリンクは壊れない。 */
+(function () {
+  'use strict';
+  function fold(box, openLabel, closeLabel) {
+    if (!box) return;
+    if (box.querySelector('.history-toggle')) return;
+    var ul = box.querySelector('ul');
+    var h = box.querySelector('h3');
+    if (!ul || !h) return;
+    var panel = document.createElement('div');
+    panel.className = 'acc-panel';
+    ul.parentNode.insertBefore(panel, ul);
+    panel.appendChild(ul);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'history-toggle footer-fold-toggle';
+    btn.innerHTML = '<span class="history-toggle-label">' + openLabel + '</span><span class="acc-chevron" aria-hidden="true">▼</span>';
+    h.insertAdjacentElement('afterend', btn);
+    var label = btn.querySelector('.history-toggle-label');
+    function setOpen(o) {
+      panel.hidden = !o;
+      btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      label.textContent = o ? closeLabel : openLabel;
+      box.classList.toggle('is-open', o);
+    }
+    btn.addEventListener('click', function () { setOpen(panel.hidden); });
+    setOpen(false);
+    if (location.hash) {
+      try {
+        var t = document.querySelector(location.hash);
+        if (t && panel.contains(t)) setOpen(true);
+      } catch (e) {}
+    }
+  }
+  function init() {
+    fold(document.querySelector('.update-history'), '更新履歴を開く', '更新履歴を閉じる');
+    fold(document.querySelector('.image-credits'), '出典を開く', '出典を閉じる');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+/* ---------------- 27) PWA インストール案内（v30.10） ----------------
+   サービスワーカーの登録はモジュール8が担当する。ここでは、インストール可能な
+   端末で beforeinstallprompt が来たときに、トップページの案内セクション
+   （#pwa-guide）のボタンを有効にするだけを行う。 */
+(function () {
+  'use strict';
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    var btn = document.getElementById('pwa-install-btn');
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+      });
+    }
+  });
+})();
+
+/* ---------------- 26) 読みやすさ支援（v30.20） ----------------
+ヘッダーに「ふりがな：オン／オフ」「文字を大きく：オン／オフ」ボタンを差し込む。
+設定は localStorage（fukushuto.ruby / fukushuto.fontbig）に保存し、次回も維持する。
+ふりがなは ruby-data.js（用語集の用語データ）がある範囲だけが対象で、
+動的に描画される内容には適用されない（他のモジュールと同じ）。 */
+(function () {
+'use strict';
+var RKEY = 'fukushuto.ruby', FKEY = 'fukushuto.fontbig';
+var scriptEl = document.currentScript;
+var base = scriptEl? scriptEl.src.replace(/[^/?#]*(\?.*)?$/, ''): '';
+var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+function get(k) { try { return window.localStorage.getItem(k);} catch (e) { return null;}}
+function set(k, v) { try { window.localStorage.setItem(k, v);} catch (e) {}}
+function loadScript(src) {
+return new Promise(function (res, rej) {
+var s = document.createElement('script');
+s.src = src; s.onload = res; s.onerror = rej;
+document.head.appendChild(s);
+});
+}
+var SKIP = 'a, button, script, style, nav, header, footer, h1, h2, dt, select, textarea, form, ruby, rt, rp,.gloss-term, #glossary, [data-noruby]';
+var rubyOn = false, rubyDone = false;
+function applyRuby() {
+if (rubyDone ||!window.RUBY_GLOSSARY) return;
+var pairs = [];
+window.RUBY_GLOSSARY.forEach(function (e) {
+var tmp = document.createElement('div');
+tmp.innerHTML = e.term;
+tmp.querySelectorAll('rt, rp').forEach(function (n) { n.remove(); });
+var plain = (tmp.textContent || '').replace(/\s+/g, '');
+if (plain.length >= 2) pairs.push({ plain: plain, html: e.term});
+});
+pairs.sort(function (a, b) { return b.plain.length - a.plain.length;});
+var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+acceptNode: function (node) {
+if (!node.nodeValue || node.nodeValue.trim().length < 2) return NodeFilter.FILTER_REJECT;
+var p = node.parentElement;
+if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+return NodeFilter.FILTER_ACCEPT;
+}
+});
+var nodes = [];
+while (walker.nextNode()) nodes.push(walker.currentNode);
+var used = {};
+nodes.forEach(function (node) {
+var text = node.nodeValue;
+for (var i = 0; i < pairs.length; i++) {
+var pr = pairs[i];
+if (used[pr.plain]) continue;
+var idx = text.indexOf(pr.plain);
+if (idx === -1) continue;
+var frag = document.createDocumentFragment();
+if (idx > 0) frag.appendChild(document.createTextNode(text.slice(0, idx)));
+var span = document.createElement('span');
+span.className = 'fuku-ruby';
+span.innerHTML = pr.html;
+frag.appendChild(span);
+var rest = text.slice(idx + pr.plain.length);
+if (rest) frag.appendChild(document.createTextNode(rest));
+node.parentNode.replaceChild(frag, node);
+used[pr.plain] = true;
+break;
+}
+});
+rubyDone = true;
+}
+function setRuby(on, btn) {
+rubyOn = on;
+document.documentElement.classList.toggle('fuku-ruby-on', on);
+if (btn) {
+btn.textContent = on? 'ふりがな：オン': 'ふりがな：オフ';
+btn.setAttribute('aria-pressed', on? 'true': 'false');
+}
+if (on) {
+if (window.RUBY_GLOSSARY) applyRuby();
+else loadScript(base + 'ruby-data.js').then(applyRuby).catch(function () {});
+}
+set(RKEY, on? 'on': 'off');
+}
+function setFont(on, btn) {
+document.documentElement.classList.toggle('fuku-fontbig', on);
+if (btn) {
+btn.textContent = on? '文字を大きく：オン': '文字を大きく：オフ';
+btn.setAttribute('aria-pressed', on? 'true': 'false');
+}
+set(FKEY, on? 'on': 'off');
+}
+function init() {
+if (page === 'flyer-print.html') return;
+var hi = document.querySelector('.site-header-inner');
+if (!hi || document.getElementById('ruby-toggle-btn')) return;
+var rb = document.createElement('button');
+rb.type = 'button'; rb.id = 'ruby-toggle-btn'; rb.className = 'theme-toggle read-toggle';
+rb.setAttribute('title', '用語にふりがなを付けます（用語集にある用語だけ）');
+var fb = document.createElement('button');
+fb.type = 'button'; fb.id = 'fontbig-toggle-btn'; fb.className = 'theme-toggle read-toggle';
+fb.setAttribute('title', '本文の文字を少し大きくします');
+rb.addEventListener('click', function () { setRuby(!rubyOn, rb);});
+fb.addEventListener('click', function () {
+setFont(!document.documentElement.classList.contains('fuku-fontbig'), fb);
+});
+var anchor = document.getElementById('theme-toggle') || hi.querySelector('.site-sns');
+if (anchor) { hi.insertBefore(rb, anchor); hi.insertBefore(fb, anchor);}
+else { hi.appendChild(rb); hi.appendChild(fb);}
+setRuby(get(RKEY) === 'on', rb);
+setFont(get(FKEY) === 'on', fb);
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+})();
